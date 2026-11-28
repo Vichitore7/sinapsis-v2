@@ -25,3 +25,11 @@ it('el tema cambia los recursos pero no duerme al ajolote ni cambia la geometrí
  expect(noche).toContain('Ajolote explorador feliz');
  expect(noche.match(/translate\([^\)]+\)/)?.[0]).toEqual(dia.match(/translate\([^\)]+\)/)?.[0]);
 });
+it('muestra la habitación elegida y acepta la cama de otra habitación',()=>{
+ const html=renderToStaticMarkup(<Escenario {...props} fondo="fondos/bosque.svg" dormido reaccion="dormido" objetos={[{stickerId:'bosque-cama',x:295,y:454}]} noche/>);
+ expect(html).toContain('habitacion/noche/fondos/bosque.svg');
+ expect(html).toContain('habitacion/noche/stickers/bosque/cama.svg');
+ const conCama=html.match(/translate\([^\)]+\)/)?.[0];
+ const sinCama=renderToStaticMarkup(<Escenario {...props} dormido reaccion="dormido"/>).match(/translate\([^\)]+\)/)?.[0];
+ expect(conCama).not.toEqual(sinCama);
+});

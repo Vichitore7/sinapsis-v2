@@ -26,6 +26,12 @@ export const TRAJES = {
   // Rumbo a las Grutas de Tolantongo: premio fijo del examen del Mundo 4 (trajes de baño).
   'tolantongo-short': { nombre: 'Tolantongo: short de baño y visera', origen: 'Constancia Mundo 4', detalle: 'Visera, short de baño con flores y chanclas para el balneario.' },
   'tolantongo-completo': { nombre: 'Tolantongo: traje de baño completo y goggles', origen: 'Constancia Mundo 4', detalle: 'Goggles, traje de baño a rayas, flotador y chanclas para el balneario.' },
+  // Trajes especiales: profesiones y el homenaje a Homero Gómez González, defensor del bosque de la mariposa monarca.
+  matematicas: { nombre: 'Matemáticas: lentes y escuadra', origen: 'Traje especial', detalle: 'Lentes, lápiz, suéter con signos de suma, resta, multiplicación y división, y escuadra.' },
+  astronauta: { nombre: 'Astronauta: casco y traje espacial', origen: 'Traje especial', detalle: 'Casco de vidrio con antena, traje blanco con panel de botones, guantes y botas.' },
+  ingenieria: { nombre: 'Ingeniería: casco y chaleco', origen: 'Traje especial', detalle: 'Casco amarillo, chaleco naranja con franjas reflejantes, botas y llave de tuercas.' },
+  medicina: { nombre: 'Medicina: bata y estetoscopio', origen: 'Traje especial', detalle: 'Espejo en la frente, bata blanca, estetoscopio y zapatos blancos.' },
+  'guardian-monarca': { nombre: 'Guardián de la mariposa monarca', origen: 'Traje especial', detalle: 'Homenaje a Homero Gómez González, defensor del bosque de la monarca en Michoacán: sombrero con mariposas, chaleco verde de bosque y alas de monarca.' },
   // Subculturas de la CDMX: premio del examen general del Mundo 1 (2 al azar, de estilos distintos).
   // Los nombres dicen cómo se ve el traje; cualquiera puede usar cualquiera.
   ...Object.fromEntries([

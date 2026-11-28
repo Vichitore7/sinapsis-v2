@@ -447,3 +447,96 @@
 
 /* V6.1: sin sombra exterior en la mascota del escenario; conserva su borde. */
 .hab-escenario .ajolote { filter: none; }
+
+/* Habitaciones (fondos): selector en Decorar y tarjetas en la Tienda */
+.hab-fondos { display:grid; gap:10px; padding-bottom:12px; margin-bottom:4px; border-bottom:1px solid var(--st-tenue); }
+.hab-item-fondo img { height:110px; }
+.hab-item-tienda.hab-item-fondo .hab-item-ilustracion img { width:100%; height:110px; object-fit:contain; }
+.hab-tienda-filtro { display:flex; flex-wrap:wrap; gap:8px; padding-top:6px; }
+.hab-tienda-filtro button {
+  border:1px solid var(--st-tenue); border-radius:999px; background:var(--st-superficie); color:var(--st-tinta);
+  padding:6px 12px; font:800 13px/18px var(--font-body); cursor:pointer;
+}
+.hab-tienda-filtro button[aria-pressed=true] { background:var(--st-naranja-suave); outline:2px solid color-mix(in srgb, var(--st-naranja-2) 75%, white); }
+
+/* Ventana "Mi habitación" en Inicio: solo para ver; toda la tarjeta lleva a la Habitación */
+.mi-habitacion { display:block; text-decoration:none; color:inherit; transition: transform .15s ease, box-shadow .15s ease; }
+.mi-habitacion:hover, .mi-habitacion:focus-visible { transform: translateY(-2px); box-shadow: var(--st-sombra); }
+.mi-habitacion-vista { min-height: 120px; display:grid; place-items:center; }
+.mi-habitacion-vista .hab-escenario { pointer-events:none; max-height: 260px; }
+.mi-habitacion-ir { display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:8px; font-weight:800; }
+
+/* ---------- Mix vivo (Ajolote con vivo): respira, parpadea, mece las branquias, las z flotan ---------- */
+.ajolote-vivo .aj-respira { transform-box: view-box; transform-origin: 100px 190px; animation: aj-respira 3.2s ease-in-out infinite; }
+.ajolote-vivo.ajolote-dormido .aj-respira { animation-duration: 5.5s; }
+@keyframes aj-respira { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.015,1.035); } }
+.ajolote-vivo .aj-ojos { animation: aj-parpadeo var(--parpadeo, 4.5s) infinite; }
+@keyframes aj-parpadeo { 0%,93%,100% { transform: scaleY(1); } 95.5% { transform: scaleY(.1); } }
+.ajolote-vivo .aj-branquia { animation: aj-branquia 2.4s ease-in-out infinite alternate; }
+@keyframes aj-branquia { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.ajolote-vivo .aj-z { animation: aj-z 2.6s ease-in infinite; }
+.ajolote-vivo .aj-z-2 { animation-delay: 1.3s; }
+@keyframes aj-z { 0% { opacity: 0; transform: translate(0,8px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(12px,-22px); } }
+.aj-boca { animation: aj-masticar .42s ease-in-out 5; }
+@keyframes aj-masticar { 0%,100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+/* ---------- Mix en el escenario: caminar, tocar y cada cuidado ---------- */
+.hab-mix { transform-box: fill-box; transform-origin: 50% 100%; }
+.hab-mix-tocable { cursor: pointer; }
+.hab-mix-camina { animation: hab-camina .36s ease-in-out infinite; }
+@keyframes hab-camina { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-7px) rotate(-2deg); } 75% { transform: translateY(-7px) rotate(2deg); } }
+.hab-mix-brinca { animation: hab-brinca .6s ease-out; }
+@keyframes hab-brinca { 0%,100% { transform: translateY(0) scale(1,1); } 15% { transform: scale(1.08,.9); } 45% { transform: translateY(-34px) scale(.96,1.05); } 75% { transform: translateY(0) scale(1.05,.94); } }
+.hab-mix-sacude { animation: hab-sacude 1.5s ease-in-out; }
+@keyframes hab-sacude { 0%,100% { transform: rotate(0); } 15%,45%,75% { transform: rotate(-4deg); } 30%,60%,90% { transform: rotate(4deg); } }
+.hab-mix-salta { animation: hab-salta .9s cubic-bezier(.3,.7,.4,1); }
+@keyframes hab-salta { 0% { transform: translateY(0) rotate(0) scale(1,1); } 12% { transform: translateY(0) scale(1.1,.88); } 55% { transform: translateY(-110px) rotate(200deg); } 85% { transform: translateY(0) rotate(360deg) scale(1.06,.92); } 100% { transform: translateY(0) rotate(360deg) scale(1,1); } }
+.hab-mix-estira { animation: hab-estira 1.3s ease-in-out; }
+@keyframes hab-estira { 0%,100% { transform: scale(1,1); } 35%,60% { transform: scale(.93,1.13); } 80% { transform: scale(1.04,.96); } }
+
+/* Efectos alrededor de Mix */
+.hab-ef-comida { animation: hab-ef-comida 1.3s ease-in both; }
+@keyframes hab-ef-comida { 0% { opacity: 0; transform: translate(-170px,-150px) rotate(-30deg); } 10% { opacity: 1; } 45% { transform: translate(-80px,-190px) rotate(-10deg); } 85% { opacity: 1; transform: translate(0,0) rotate(10deg) scale(.6); } 100% { opacity: 0; transform: translate(0,0) scale(.2); } }
+.hab-ef-chispa { opacity: 0; animation: hab-ef-chispa .7s ease-out both; }
+@keyframes hab-ef-chispa { 0% { opacity: 1; transform: translate(0,0); } 100% { opacity: 0; transform: translate(var(--dx),calc(var(--dy) + 50px)); } }
+.hab-ef-sube { opacity: 0; animation: hab-ef-sube 1s ease-out both; }
+@keyframes hab-ef-sube { 0% { opacity: 0; transform: translateY(10px) scale(.4); } 25% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-80px) scale(1); } }
+.hab-ef-esponja { animation: hab-ef-esponja 1.5s ease-in-out both; }
+@keyframes hab-ef-esponja { 0% { opacity: 0; transform: translate(-60px,-50px); } 10% { opacity: 1; } 25% { transform: translate(50px,-30px) rotate(15deg); } 45% { transform: translate(-50px,0) rotate(-15deg); } 65% { transform: translate(50px,25px) rotate(15deg); } 85% { opacity: 1; transform: translate(-30px,40px); } 100% { opacity: 0; transform: translate(0,40px); } }
+.hab-ef-burbuja { opacity: 0; animation: hab-ef-burbuja 1.3s ease-out both; }
+@keyframes hab-ef-burbuja { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 20% { opacity: 1; } 88% { opacity: 1; transform: translate(var(--dx),var(--dy)) scale(1); } 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(1.5); } }
+.hab-ef-vidrio { animation: hab-ef-vidrio 1.6s ease-in-out .8s both; }
+@keyframes hab-ef-vidrio { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(1700px) skewX(-20deg); } }
+.hab-ef-pelota { animation: hab-ef-pelota .9s ease-in both; }
+@keyframes hab-ef-pelota { 0% { transform: translate(0,0); } 30% { transform: translate(20px,-90px) rotate(120deg); } 60% { transform: translate(40px,0) rotate(240deg); } 80% { transform: translate(50px,-30px) rotate(300deg); } 100% { transform: translate(60px,0) rotate(360deg); } }
+.hab-ef-confeti { opacity: 0; animation: hab-ef-confeti .95s ease-out both; }
+@keyframes hab-ef-confeti { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx),calc(var(--dy) + 60px)) rotate(var(--giro)); } }
+.hab-ef-sol { animation: hab-ef-sol 1.5s ease-out both; }
+@keyframes hab-ef-sol { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Medidor que acaba de subir */
+.hab-medidor-card.hab-late { animation: hab-late .8s ease-out; }
+.hab-medidor-card.hab-late progress { animation: hab-late-barra .8s ease-out; }
+@keyframes hab-late { 0%,100% { transform: scale(1); } 35% { transform: scale(1.05); } }
+@keyframes hab-late-barra { 0%,100% { filter: none; } 35% { filter: brightness(1.25) saturate(1.3); } }
+
+/* La noche llega poco a poco (Mix camina a la cama y bosteza antes) */
+.hab-noche { animation: hab-noche-entra 1.6s ease-in both; }
+.hab-noche span { animation: hab-noche-entra .6s ease-out 1.6s both; }
+@keyframes hab-noche-entra { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ajolote-vivo .aj-respira, .ajolote-vivo .aj-ojos, .ajolote-vivo .aj-branquia, .ajolote-vivo .aj-z, .aj-boca,
+  .hab-mix-camina, .hab-mix-brinca, .hab-mix-sacude, .hab-mix-salta, .hab-mix-estira,
+  .hab-ef-comida, .hab-ef-esponja, .hab-ef-vidrio, .hab-ef-pelota, .hab-medidor-card.hab-late, .hab-medidor-card.hab-late progress { animation: none; }
+  .hab-ef-comida, .hab-ef-esponja, .hab-ef-pelota, .hab-ef-vidrio { opacity: 0; }
+  .hab-ef-chispa, .hab-ef-sube, .hab-ef-burbuja, .hab-ef-confeti, .hab-ef-sol { animation: hab-ef-suave 1.2s linear both; }
+  @keyframes hab-ef-suave { 0%,100% { opacity: 0; } 25%,75% { opacity: 1; transform: translate(var(--dx, 0),var(--dy, 0)); } }
+  .hab-mix-pos { transition: none !important; }
+  .hab-noche, .hab-noche span { animation: none; }
+}
+
+/* Apartados de la tienda: Stickers | Habitaciones */
+.hab-tienda-apartados { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; border-radius:16px; background:var(--st-cont-bajo); }
+.hab-tienda-apartados button { border:0; border-radius:12px; background:transparent; color:var(--st-suave); padding:8px 10px; font:800 14px/18px var(--font-body); cursor:pointer; }
+.hab-tienda-apartados button[aria-selected=true] { background:var(--st-superficie); color:var(--st-tinta); box-shadow:var(--st-sombra); }

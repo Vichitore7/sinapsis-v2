@@ -1425,3 +1425,9 @@ a.trajinera-nodo:focus-visible { outline: 3px solid var(--st-naranja-2); outline
 .tarea-escuela:focus-visible { outline: 3px solid #ff9f43; outline-offset: 3px; }
 @media (max-width: 639px) { .tarea-escuela { flex-direction: column; text-align: center; } }
 .tarea-escuela .tarea-escuela-cabeza { width: 84px; height: 84px; box-shadow: 0 0 0 5px var(--st-naranja-suave); }
+
+/* Trajes que todavía no gana: sombra negra (adelanto sin mostrar el traje) */
+.traje-secreto { opacity: .9; }
+.traje-secreto .traje-arte { background: var(--st-cont); }
+.traje-sombra { display: grid; place-items: center; filter: brightness(0) opacity(.78); }
+.traje-sombra .ajolote { pointer-events: none; }

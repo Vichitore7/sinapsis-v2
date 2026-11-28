@@ -72,6 +72,12 @@ TRAJES = {
     # Premio del examen del Mundo 4 (rumbo a las Grutas de Tolantongo): trajes de baño para el balneario.
     "tolantongo-short": "Tolantongo: short de baño y visera",
     "tolantongo-completo": "Tolantongo: traje de baño completo y goggles",
+    # Trajes especiales: profesiones y homenaje a Homero Gómez González (defensor del bosque de la mariposa monarca).
+    "matematicas": "Matemáticas: lentes y escuadra",
+    "astronauta": "Astronauta: casco y traje espacial",
+    "ingenieria": "Ingeniería: casco y chaleco",
+    "medicina": "Medicina: bata y estetoscopio",
+    "guardian-monarca": "Guardián de la mariposa monarca",
 }
 
 # Premio del examen general del Mundo 1: subculturas de la CDMX, cada una con dos estilos.
