@@ -22,8 +22,8 @@ export function borrarBienvenida(usuarioId) {
   try { localStorage.removeItem(clave(usuarioId)); } catch { /* nada que borrar */ }
 }
 
-/** onInicio: seguir a la pantalla de inicio. onStickers: ir a Perfil > Stickers para vestir a Mix. */
-export default function LogroBienvenida({ bienvenida, onInicio, onStickers }) {
+/** onInicio: seguir (al inicio o a donde diga textoSeguir). onStickers: ir a Perfil > Stickers para vestir a Mix. */
+export default function LogroBienvenida({ bienvenida, onInicio, onStickers, textoSeguir = 'Ir al inicio' }) {
   return (
     <section className="tarjeta logro-aviso" role="alertdialog" aria-labelledby="logro-titulo" aria-describedby="logro-texto">
       <span className="logro-medalla"><I n="logros" tamano={30} /></span>
@@ -44,7 +44,7 @@ export default function LogroBienvenida({ bienvenida, onInicio, onStickers }) {
       <span className="logro-pista"><I n="perfil" tamano={16} /> Los encuentras en tu Perfil → Stickers</span>
       <div className="logro-acciones">
         <button className="btn btn-naranja btn-grande" onClick={onStickers} autoFocus><I n="sombrero" /> Vestir a Mix</button>
-        <button className="btn btn-crema btn-grande" onClick={onInicio}>Ir al inicio <I n="flecha" /></button>
+        <button className="btn btn-crema btn-grande" onClick={onInicio}>{textoSeguir} <I n="flecha" /></button>
       </div>
     </section>
   );

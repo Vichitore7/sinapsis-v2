@@ -84,6 +84,15 @@ describe('vista del estado que manda el servidor', () => {
     expect(retoJugable(estado, MUNDOS[1].retos[0])).toBe(false);
   });
 
+  it('el siguiente paso empieza en el mundo que eligió el diagnóstico', () => {
+    const mapa = {
+      m1: { abierta: true, nodos: { 'm1-r1': 'actual', 'm1-r2': 'bloqueado' }, cofre: 'bloqueado' },
+      m2: { abierta: true, nodos: Object.fromEntries(MUNDOS[1].retos.map((r, i) => [r.id, i ? 'bloqueado' : 'actual'])), cofre: 'bloqueado' },
+    };
+    expect(siguientePaso({ ...estado, mapa, mundoInicial: 'm2' }, MUNDOS).mundo.id).toBe('m2');
+    expect(siguientePaso({ ...estado, mapa, mundoInicial: null }, MUNDOS).mundo.id).toBe('m1');
+  });
+
   it('el ajolote pide lo que más falta y se pone curioso', () => {
     expect(loQuePide(estado.bienestar)).toBe('pecera');
     expect(estadoAjolote(estado)).toBe('curioso');

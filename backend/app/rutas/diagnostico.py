@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from .. import diagnostico, esquemas
+from .. import diagnostico, esquemas, servicio
 from ..db import get_db
 from ..modelos import Diagnostico, Usuario
 from ..seguridad import solo_alumno
@@ -33,5 +33,6 @@ def responder(datos: esquemas.DiagnosticoEntrada, alumno: Usuario = Depends(solo
     d.resultados, d.aciertos, d.total = resultados, sum(resultados.values()), len(resultados)
     d.grado = alumno.grado if alumno.grado in diagnostico.POR_GRADO else None
     db.merge(d)
+    ubicacion = servicio.ubicar_por_diagnostico(db, alumno, d.grado, d.aciertos, d.total)
     db.commit()
-    return _salida(alumno, db.get(Diagnostico, alumno.id))
+    return {**_salida(alumno, db.get(Diagnostico, alumno.id)), "ubicacion": ubicacion}

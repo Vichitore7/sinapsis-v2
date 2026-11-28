@@ -52,6 +52,8 @@ COLUMNAS_NUEVAS = {
     "actividades": {"modulo": "VARCHAR(40)", "modulos": "JSON",
                     # Tareas para algunos alumnos (refuerzo). NULL = todo el grupo, como las que ya existían.
                     "alumno_ids": "JSON"},
+    # Mundo de inicio que eligió el examen diagnóstico.
+    "estado_juego": {"leccion_inicial": "VARCHAR(20)"},
     # Habitaciones nuevas de la Mochila: la que se ve y las que ya tiene el alumno.
     "habitaciones": {"fondo": "VARCHAR(20) NOT NULL DEFAULT 'acuario'", "fondos": "JSON NOT NULL DEFAULT '[\"acuario\"]'", "ampliacion": "INTEGER NOT NULL DEFAULT 0"},
 }

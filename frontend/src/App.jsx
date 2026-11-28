@@ -30,8 +30,8 @@ const NAV = {
     { id: 'inicio', texto: 'Inicio', corto: 'Inicio', icono: 'inicio' },
     { id: 'mapa', texto: 'Mapa', corto: 'Mapa', icono: 'mapa' },
     { id: 'escaner', texto: 'Escáner + IA Tutor', corto: 'Escáner', icono: 'escaner' },
-    { id: 'aula', texto: 'Mi Aula', corto: 'Aula', icono: 'aula' },
     { id: 'habitacion', texto: 'Habitación', corto: 'Habitación', icono: 'habitacion' },
+    { id: 'aula', texto: 'Mi Aula', corto: 'Aula', icono: 'aula' },
   ],
   profesor: [
     { id: 'aulas', texto: 'Modo Aula', corto: 'Aula', icono: 'aula' },

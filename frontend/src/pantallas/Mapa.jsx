@@ -10,6 +10,9 @@ import { STICKERS } from '../contenido/mundos.js';
 import { ChipFase, temaDe } from '../componentes/Temas.jsx';
 import { TarjetaMetro } from '../componentes/CDMX.jsx';
 
+/** sessionStorage: el diagnóstico deja aquí el mundo al que debe bajar el Mapa la primera vez. */
+export const IR_A_MUNDO = 'mix-ir-a-mundo';
+
 // Posición horizontal de cada nodo para dibujar el sendero en zigzag.
 const ZIGZAG = [12, 52, 22, 58, 30, 64];
 
@@ -204,6 +207,24 @@ export default function Mapa() {
     if (mundoActual) setAbiertos((s) => (s.size === 1 && s.has(mundoActual) ? s : new Set([mundoActual])));
   }, [mundoActual]);
 
+  // Recién salido del examen diagnóstico: bajar hasta el mundo donde lo puso (aviso de una sola vez).
+  useEffect(() => {
+    let id = null;
+    try { id = sessionStorage.getItem(IR_A_MUNDO); } catch { /* sin sessionStorage */ }
+    if (!id) return;
+    // Espera a que el mundo esté pintado (los mundos pueden llegar del servidor un poco después).
+    let intentos = 0;
+    const t = setInterval(() => {
+      const tarjeta = document.getElementById(`tarjeta-${id}`);
+      if (tarjeta || ++intentos > 30) {
+        clearInterval(t);
+        try { sessionStorage.removeItem(IR_A_MUNDO); } catch { /* nada que borrar */ }
+        tarjeta?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+    return () => clearInterval(t);
+  }, []);
+
   const abrir = async (mundo) => {
     setError(null);
     try {
@@ -346,7 +367,7 @@ export default function Mapa() {
                 );
               }
               return (
-                <section key={mundo.id} className={`tarjeta mundo${desplegado ? ' tarjeta-grande' : ''}${tema ? ` mundo-canal ${tema.clase}` : ''}`}>
+                <section key={mundo.id} id={`tarjeta-${mundo.id}`} style={{ scrollMarginTop: 84 }} className={`tarjeta mundo${desplegado ? ' tarjeta-grande' : ''}${tema ? ` mundo-canal ${tema.clase}` : ''}`}>
                   {!tema && <span className="burbuja-deco b1" aria-hidden="true" />}
                   {cabecera}
                   {desplegado && (

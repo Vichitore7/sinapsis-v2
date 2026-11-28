@@ -38,7 +38,9 @@ const STICKERS = [
     'manif-xochimilco', 'manif-ajolote', 'ska-sombrero', 'ska-cuadros', 'rap-gorra', 'rap-chongo', 'rock-chopo', 'rock-mezclilla',
     'dark-capa', 'dark-encaje', 'lucha-azul', 'lucha-rosa',
     // Rumbo a la FES Aragón (premio del Mundo 2)
-    'fes-gorra', 'fes-cabello', 'nevado-gorro', 'nevado-orejeras', 'tolantongo-short', 'tolantongo-completo', 'maya-guayabera', 'maya-hipil'].map((t) => ({ archivo: `kiko-${t}`, traje: t })),
+    'fes-gorra', 'fes-cabello', 'nevado-gorro', 'nevado-orejeras', 'tolantongo-short', 'tolantongo-completo', 'maya-guayabera', 'maya-hipil',
+    'mate-pitagoras', 'mate-arquimedes', 'mate-hipatia', 'mate-aljuarismi', 'mate-fibonacci', 'mate-gauss',
+    'mate-lovelace', 'mate-noether', 'mate-ramanujan', 'mate-johnson', 'mate-salicrup', 'mate-mirzakhani'].map((t) => ({ archivo: `kiko-${t}`, traje: t })),
 ];
 
 async function cargarAjolote() {

@@ -191,6 +191,8 @@ class EstadoJuego(Base):
     racha_sin_pistas: Mapped[int] = mapped_column(Integer, default=0)
     ultimo_bono_dia: Mapped[date | None] = mapped_column(Date, nullable=True)
     lecciones_terminadas: Mapped[list] = mapped_column(JSON, default=list)
+    # Mundo donde lo puso el examen diagnóstico: ese y los anteriores quedan abiertos (None: empieza en el primero).
+    leccion_inicial: Mapped[str | None] = mapped_column(String(20), nullable=True)
     stickers: Mapped[list] = mapped_column(JSON, default=list)
     ejemplos_vistos: Mapped[list] = mapped_column(JSON, default=list)
     racha_dias: Mapped[int] = mapped_column(Integer, default=0)

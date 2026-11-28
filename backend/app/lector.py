@@ -32,8 +32,11 @@ Tu único trabajo es TRANSCRIBIR lo que está escrito a mano, exactamente como e
 
 1. Si hay UNA operación de dos números con su resultado (`a op b = c`), usa `tipo: "operacion"`:
    - Los números pueden ser naturales ("17") o fracciones ("3/4"; un número sobre otro con una raya es una fracción).
+   - Puede estar en renglón o en columna (un número abajo del otro, con el signo a la izquierda, una raya y el
+     resultado abajo). Ignora los numeritos de las llevadas o de lo que pidió prestado.
    - `op`: suma (+), resta (−), multiplicación (×) o división (÷). Una "x" o un punto entre números es ×; un guion es −;
-     "÷", ":" o la "casita" de la división es ÷.
+     "÷", ":" o la "casita" de la división es ÷ (en la casita, el de adentro es `a`, el de afuera es `b` y el de
+     arriba es `c`).
    - `c`: el resultado que escribió el alumno, AUNQUE ESTÉ MAL. Si no escribió resultado (o hay un "?"), `c` en null.
    - En una división con residuo (lo que sobra, "r", "res" o el número de abajo en la casita), ponlo en `residuo`.
    - Si hay varias operaciones, toma la más clara (normalmente la primera o la que está encerrada).
@@ -128,7 +131,7 @@ def _pedir_a_claude(tipo: str, datos: str, sistema: str, esquema: dict, pedido: 
         r = _cliente_claude().messages.create(
             model=config.LECTOR_MODELO,
             max_tokens=max_tokens,
-            output_config={"effort": "low", "format": {"type": "json_schema", "schema": esquema}},
+            output_config={"effort": config.LECTOR_ESFUERZO, "format": {"type": "json_schema", "schema": esquema}},
             system=sistema,
             messages=[{"role": "user", "content": [
                 {"type": "image", "source": {"type": "base64", "media_type": tipo, "data": datos}},
