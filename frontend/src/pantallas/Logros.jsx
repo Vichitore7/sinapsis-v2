@@ -9,6 +9,7 @@ import { TarjetaMetro } from '../componentes/CDMX.jsx';
 import { PelucheMascota } from '../componentes/FES.jsx';
 import { EsferaNieve } from '../componentes/Nevado.jsx';
 import { PostalTolantongo } from '../componentes/Tolantongo.jsx';
+import { albumMatematicos } from '../contenido/matematicos.js';
 
 const ARTE = {
   flor: { icono: 'chispa', fondo: 'sticker-rosa' },
@@ -214,7 +215,38 @@ export function SeccionStickers({ estado, mundos }) {
         })}
       </div>
       </div>
+      <AlbumMatematicos estado={estado} mundos={mundos} />
     </section>
+  );
+}
+
+/** Stickers de Mix vestido de matemáticos: uno por cada nivel (el nivel N de cualquier mundo), con sus datos curiosos. */
+function AlbumMatematicos({ estado, mundos }) {
+  const album = albumMatematicos(estado, mundos);
+  return (
+    <div>
+      <div className="fila-entre" style={{ marginBottom: 12 }}>
+        <div>
+          <h2 className="t-md" style={{ margin: 0 }}><I n="chispa" tamano={20} className="texto-naranja" /> Matemáticos de la historia</h2>
+          <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>Termina un nivel de cualquier mundo para conocer a alguien nuevo. Cada mundo te cuenta otro dato.</p>
+        </div>
+        <span className="pastilla">{album.filter((m) => m.tiene).length} de {album.length}</span>
+      </div>
+      <div className="album-stitch album-mate">
+        {album.map((m) => (
+          <details key={m.id} className={`sticker-carta mate-carta${m.tiene ? '' : ' falta'}`}>
+            <summary>
+              <span className="sticker-arte">
+                {m.tiene ? <Ajolote estado="feliz" tamano={78} traje={m.id} etiqueta={`Mix vestido como ${m.nombre}`} /> : <I n="candado" tamano={34} />}
+              </span>
+              <b>{m.tiene ? m.nombre : '¿Quién será?'}</b>
+              <small className={m.tiene ? 'texto-selva' : ''}>Nivel {m.nivel} · {m.conocidos.length} de {m.datos.length} datos</small>
+            </summary>
+            {m.tiene && <ul className="mate-datos">{m.conocidos.map((d) => <li key={d}>{d}</li>)}</ul>}
+          </details>
+        ))}
+      </div>
+    </div>
   );
 }
 
