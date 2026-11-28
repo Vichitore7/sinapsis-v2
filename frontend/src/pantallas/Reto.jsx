@@ -9,6 +9,8 @@ import { buscarReto, formatoNumero } from '../contenido/mundos.js';
 import { MAX_PISTAS, ejemploParecido, pistasDe } from '../logica/pistas.js';
 import { etapaParaReto, retoJugable, siguientePaso } from '../logica/juego.js';
 import { ChipFase, temaDe } from '../componentes/Temas.jsx';
+import DatoMatematico from '../componentes/DatoMatematico.jsx';
+import { esStickerNuevo, matematicoDe } from '../contenido/matematicos.js';
 
 function EjemploAjolote({ reto, onListo }) {
   const { a, b } = reto.ejemplo;
@@ -189,6 +191,10 @@ export default function Reto({ retoId }) {
               {!lleno ? 'Siguiente ejercicio' : ultimo ? 'Ir al examen general' : palabras.irSiguiente}
             </button>
           </section>
+          {lleno && !resultado.repaso && (
+            <DatoMatematico persona={matematicoDe(reto.mundo, reto.nivel, mundos)} nombreAjolote={estado.nombreAjolote}
+              nuevo={esStickerNuevo(estado, reto.mundo, reto.nivel, mundos)} />
+          )}
         </div>
       );
     }

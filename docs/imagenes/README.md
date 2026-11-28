@@ -27,6 +27,9 @@ docs/imagenes/
 │   │                                 Grutas de Tolantongo, también en versión -cabeza
 │   ├── kiko-maya-guayabera.png / kiko-maya-hipil.png   Premio del Mundo 5: trajes típicos de Yucatán, rumbo a la
 │   │                                 zona maya, también en versión -cabeza
+│   ├── kiko-mate-<persona>.png       Mix vestido de matemáticos (sticker al terminar cada nivel): pitagoras, arquimedes,
+│   │                                 hipatia, aljuarismi, fibonacci, gauss, lovelace, noether, ramanujan, johnson,
+│   │                                 salicrup y mirzakhani, también en versión -cabeza
 │   └── svg/                          Los mismos dibujos en SVG (se agrandan sin perder calidad;
 │                                     se editan en Figma o Illustrator)
 └── canal/                    Mundo 1 "El Canal de los Números" como stickers (borde blanco, 512 px)
