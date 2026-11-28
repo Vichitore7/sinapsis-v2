@@ -11,6 +11,7 @@ from . import contenido_canal as canal
 from . import contenido_cdmx as cdmx
 from . import contenido_fes as fes
 from . import contenido_nevado as nevado
+from . import contenido_tolantongo as tolantongo
 from .juego import pistas_multiplicacion
 
 # Cada reto de multiplicación: (id, título, enunciado, a, b, objeto, etapa_min)
@@ -23,8 +24,10 @@ UNIDADES = [
     {"id": "tercero", "nombre": "Números, fracciones y operaciones (3.º)", "orden": 2, "prerrequisito": None, "lecciones": [fes.LECCION]},
     # Mundo 4 (4.º de primaria): sus 12 niveles viven en contenido_nevado.py (el Nevado de Toluca).
     {"id": "cuarto", "nombre": "Números, decimales, fracciones y medida (4.º)", "orden": 3, "prerrequisito": None, "lecciones": [nevado.LECCION]},
+    # Mundo 5 (5.º de primaria): sus 12 niveles viven en contenido_tolantongo.py (de Pachuca a las Grutas de Tolantongo).
+    {"id": "quinto", "nombre": "Decimales, fracciones, proporcionalidad y medida (5.º)", "orden": 4, "prerrequisito": None, "lecciones": [tolantongo.LECCION]},
     {
-        "id": "multiplicacion", "nombre": "Multiplicación", "orden": 4, "prerrequisito": None,
+        "id": "multiplicacion", "nombre": "Multiplicación", "orden": 5, "prerrequisito": None,
         "lecciones": [
             {
                 "id": "m2", "nombre": "El mercado", "concepto": "Multiplicación con bolsitas y barras", "sticker": "bufanda",
@@ -39,14 +42,14 @@ UNIDADES = [
             },
         ],
     },
-    {"id": "division", "nombre": "División", "orden": 5, "prerrequisito": "multiplicacion", "proximamente": True, "lecciones": []},
-    {"id": "fracciones", "nombre": "Fracciones", "orden": 6, "prerrequisito": "division", "proximamente": True, "lecciones": []},
+    {"id": "division", "nombre": "División", "orden": 6, "prerrequisito": "multiplicacion", "proximamente": True, "lecciones": []},
+    {"id": "fracciones", "nombre": "Fracciones", "orden": 7, "prerrequisito": "division", "proximamente": True, "lecciones": []},
     # Módulos del año escolar que el profesor ya puede agregar a su aula; el contenido llega después.
-    {"id": "suma-resta", "nombre": "Suma y resta", "orden": 7, "prerrequisito": None, "proximamente": True, "lecciones": []},
-    {"id": "valor-posicional", "nombre": "Valor posicional", "orden": 8, "prerrequisito": None, "proximamente": True, "lecciones": []},
-    {"id": "decimales", "nombre": "Decimales", "orden": 9, "prerrequisito": "fracciones", "proximamente": True, "lecciones": []},
-    {"id": "geometria", "nombre": "Geometría", "orden": 10, "prerrequisito": None, "proximamente": True, "lecciones": []},
-    {"id": "medicion", "nombre": "Medición", "orden": 11, "prerrequisito": None, "proximamente": True, "lecciones": []},
+    {"id": "suma-resta", "nombre": "Suma y resta", "orden": 8, "prerrequisito": None, "proximamente": True, "lecciones": []},
+    {"id": "valor-posicional", "nombre": "Valor posicional", "orden": 9, "prerrequisito": None, "proximamente": True, "lecciones": []},
+    {"id": "decimales", "nombre": "Decimales", "orden": 10, "prerrequisito": "fracciones", "proximamente": True, "lecciones": []},
+    {"id": "geometria", "nombre": "Geometría", "orden": 11, "prerrequisito": None, "proximamente": True, "lecciones": []},
+    {"id": "medicion", "nombre": "Medición", "orden": 12, "prerrequisito": None, "proximamente": True, "lecciones": []},
 ]
 
 STICKERS = {
@@ -54,6 +57,7 @@ STICKERS = {
     "tarjeta": "Tarjeta del Metro",
     "peluche": "Peluche de la mascota de la FES",
     "esfera": "Bolita de nieve del Nevado",
+    "postal": "Postal de las Grutas de Tolantongo",
     "mochila": "Mochila de la selva",
     "bufanda": "Bufanda del mercado",
     "sombrero": "Sombrero del río",
@@ -72,6 +76,15 @@ TRAJES = {
     # Premio del examen del Mundo 4 (rumbo a las Grutas de Tolantongo): trajes de baño para el balneario.
     "tolantongo-short": "Tolantongo: short de baño y visera",
     "tolantongo-completo": "Tolantongo: traje de baño completo y goggles",
+    # Premio del examen del Mundo 5 (rumbo a la zona maya, Yucatán): trajes típicos.
+    "maya-guayabera": "Yucatán: guayabera y sombrero de jipi",
+    "maya-hipil": "Yucatán: hipil bordado y flores",
+    # Trajes especiales: profesiones y homenaje a Homero Gómez González (defensor del bosque de la mariposa monarca).
+    "matematicas": "Matemáticas: lentes y escuadra",
+    "astronauta": "Astronauta: casco y traje espacial",
+    "ingenieria": "Ingeniería: casco y chaleco",
+    "medicina": "Medicina: bata y estetoscopio",
+    "guardian-monarca": "Guardián de la mariposa monarca",
 }
 
 # Premio del examen general del Mundo 1: subculturas de la CDMX, cada una con dos estilos.
@@ -108,7 +121,8 @@ def sortear_trajes_subcultura(ya_tiene: list[str], rnd: random.Random | None = N
 
 
 # Mundos temáticos por niveles (cada uno con 12 niveles de 3 ejercicios y examen general al final).
-MUNDOS_TEMATICOS = {canal.LECCION_ID: canal, cdmx.LECCION_ID: cdmx, fes.LECCION_ID: fes, nevado.LECCION_ID: nevado}
+MUNDOS_TEMATICOS = {canal.LECCION_ID: canal, cdmx.LECCION_ID: cdmx, fes.LECCION_ID: fes, nevado.LECCION_ID: nevado,
+                    tolantongo.LECCION_ID: tolantongo}
 
 
 def ejercicio_canal(e: dict, orden: int) -> dict:

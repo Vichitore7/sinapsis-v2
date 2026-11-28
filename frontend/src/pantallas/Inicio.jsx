@@ -1,5 +1,5 @@
 // Inicio del alumno: Mix saluda y pregunta si queda algo pendiente.
-// Izquierda: cursos pendientes (llevan a Mi Aula) e "Ir al Mapa". Derecha: misiones del día.
+// Izquierda: cursos pendientes (llevan a Mi Aula) e "Ir al Mapa". Derecha: misiones del día y la habitación del ajolote.
 import { useEffect, useState } from 'react';
 import { useJuego } from '../estado/store.jsx';
 import { api } from '../api.js';
@@ -7,8 +7,9 @@ import { ir } from '../ruta.js';
 import Ajolote from '../componentes/Ajolote.jsx';
 import I from '../componentes/IconosUI.jsx';
 import { estadoAjolote, hoy, loQuePide } from '../logica/juego.js';
+import MiHabitacion from '../habitacion/MiHabitacion.jsx';
 
-const ICONO_MODULO = { multiplicacion: '×', division: '÷', fracciones: '½', 'suma-resta': '±', decimales: '0.1', 'valor-posicional': '#', geometria: '△', medicion: '📏' };
+const ICONO_MODULO = { multiplicacion: '×', division: '÷', fracciones: '½', 'suma-resta': '±', decimales: '0.1', 'valor-posicional': '#', geometria: '△', medicion: 'cm' };
 
 function usePendientes() {
   const [pendientes, setPendientes] = useState(null);
@@ -86,7 +87,7 @@ export default function Inicio() {
             {pendientes === null && <p className="cuerpo-sm texto-suave">Revisando tus clases…</p>}
             {nada && (
               <div className="tarjeta-suave fila-entre">
-                <span className="cuerpo-md">{pendientes.hayAulas ? 'No tienes nada pendiente en tus clases. 🎉' : 'Únete a tu clase con el código de tu maestra o maestro.'}</span>
+                <span className="cuerpo-md">{pendientes.hayAulas ? 'No tienes nada pendiente en tus clases.' : 'Únete a tu clase con el código de tu maestra o maestro.'}</span>
                 <a className="btn btn-crema btn-chico" href="#/aula">{pendientes.hayAulas ? 'Ir a mi aula' : 'Unirme'}</a>
               </div>
             )}
@@ -131,14 +132,14 @@ export default function Inicio() {
             <span style={{ flex: 1, minWidth: 0 }}>
               <b className="t-md" style={{ display: 'block' }}>¿Te dejaron tarea en tu escuela?</b>
               <span className="cuerpo-md texto-suave">
-                Tómale foto y te acompaño a resolverla. Si tienes una duda, la pensamos juntos paso a paso. 🔍
+                Tómale foto y te acompaño a resolverla. Si tienes una duda, la pensamos juntos paso a paso.
               </span>
             </span>
             <span className="btn btn-crema btn-chico"><I n="camara" tamano={16} /> Resolverla con {kiko}</span>
           </a>
         </div>
 
-        <aside className="col-4">
+        <aside className="col-4 pila-lg">
           <section className="tarjeta">
             <div className="fila-entre" style={{ marginBottom: 10 }}>
               <h2 className="t-md" style={{ margin: 0 }}><I n="diana" tamano={20} className="texto-naranja" /> Misiones</h2>
@@ -157,6 +158,7 @@ export default function Inicio() {
             </ul>
             <p className="cuerpo-sm texto-suave" style={{ margin: '10px 0 0' }}>Racha: {estado.rachaDias} día{estado.rachaDias === 1 ? '' : 's'} · ★ {estado.estrellas}</p>
           </section>
+          <MiHabitacion />
         </aside>
       </div>
     </div>

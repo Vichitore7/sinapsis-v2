@@ -1,6 +1,6 @@
 # CLAUDE.md: Mix (ThinkLoop), sinapsis-v2
 
-Contexto para Claude Code. Léelo al retomar el trabajo. Última actualización: **25 nov 2026**.
+Contexto para Claude Code. Léelo al retomar el trabajo. Última actualización: **28 nov 2026**.
 
 ## Qué es
 
@@ -9,7 +9,7 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
 - **Nombres (25 nov):** la app se llamaba "Selva Matemática" y el ajolote "Kiko"; ahora **la app y el ajolote se llaman Mix** (la app lleva el nombre de su guía; un rato fueron "Sinapsis" y "Mih"). El repo sigue siendo `sinapsis-v2`.
   - Solo cambió lo que se ve. Los nombres internos siguen con "kiko": clases CSS `kiko-*`, archivos de stickers `kiko-*.png`, el componente `CabezaKiko` y `de: "kiko"` en el chat.
   - Al arrancar, los ajolotes que se llamaban "Kiko" (o "Mih", el nombre que tuvo un rato) pasan a "Mix" (`main.py`).
-- Equipo de 4 estudiantes de FES Aragón para el **UniconHub Hack / Claude Build Day**. **Entrega: 28 nov 2026.**
+- **Equipo Sinapsis** (5 integrantes; casi todo el equipo es de la FES Aragón) para el **UniconHub Hack / Claude Build Day**. **Fase 1 (video + ficha): 25 nov. Día de hack presencial: 28 nov 2026.**
 - Repo: GitHub `Vichitore7/sinapsis-v2`. El proyecto anterior está en `~/Documentos/Unicon-hub` (solo como referencia; no copiar código sin preguntar).
 
 ## Reglas del producto (no negociables)
@@ -26,17 +26,17 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
 - **Frontend:** React 18 + Vite, en `frontend/`.
   - Router por hash (`ruta.js`) y estado en un context (`estado/store.jsx`, `useJuego`).
   - Estilos: `styles/app.css` + `styles/stitch.css` (rediseño Stitch, naranja pastel, tokens `--st-*`).
-  - `npm run dev` arranca en :5173 y manda `/api` al backend por el proxy de Vite. Pruebas: `npm test` (40).
+  - `npm run dev` arranca en :5173 y manda `/api` al backend por el proxy de Vite. Pruebas: `npm test` (41).
 - **Backend:** FastAPI + SQLAlchemy + SQLite, con `uv`, en `backend/`.
   - `uv run uvicorn app.main:app --port 8000 --reload`
   - Datos de prueba: `uv run python -m app.semilla --demo`
-  - Pruebas: `uv run pytest` (232). Si falla todo, revisa que no esté exportada una `DATABASE_URL` vieja.
+  - Pruebas: `uv run pytest` (244). Si falla todo, revisa que no esté exportada una `DATABASE_URL` vieja.
 - **Seguridad:**
   - Contraseñas con argon2, sesión con JWT en cookie httpOnly y freno a intentos repetidos.
   - Código de recuperación guardado con HMAC.
   - **Las respuestas se validan en el servidor** y nunca llegan al navegador.
 - **Al arrancar**, `create_all` + `migrar_columnas()` (en `db.py`) agregan las columnas nuevas, y `cargar_contenido` se puede correr varias veces sin duplicar.
-- **Usuarios demo** (contraseña `selva123`): `profe_demo`, `teo_demo`, `luna_demo`, `sol_demo`.
+- **Usuarios demo en local** (contraseña `selva123`): `profe_demo`, `teo_demo`, `luna_demo`, `sol_demo`. En la app publicada son otros (ver "Deploy").
 - **Capturas de pantalla:** playwright-core con `/usr/bin/google-chrome`. Usa cuentas temporales y bórralas al terminar.
 
 ## Pantallas actuales
@@ -73,8 +73,9 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
   - Mundo 2 **"El Centro de los Números"** (2.º de primaria, Centro de la CDMX, de Gera): 12 niveles de 3 ejercicios en `contenido_cdmx.py` y `componentes/CDMX.jsx`. Cada nivel es un transporte de la tarjeta de movilidad integrada, con 3 cacomixtles, y lleva `faseCPA` (niveles 1–4 concreto, 5–8 pictórico, 9–12 abstracto).
   - Mundo 3 **"La FES de los Números"** (3.º de primaria, FES Aragón, de Gera): 12 niveles de 3 ejercicios en `contenido_fes.py` y `componentes/FES.jsx`. Cada nivel es un lugar del campus, con 3 tlacuaches, y lleva `faseCPA`. El mapa tiene título propio (`Titulo` en el tema), andador y decoración del campus (torres, auditorio, mascota, hombre de morado…). Al terminar: constancia, sticker del peluche de la mascota y 2 trajes para el frío (`nevado-gorro`, `nevado-orejeras`), porque el siguiente mundo será el Nevado de Toluca. Respuestas de opción de hasta 60 caracteres (`esquemas.py`).
   - Mundo 4 **"El Nevado de los Números"** (4.º de primaria, Nevado de Toluca, de Gera): 12 niveles de 3 ejercicios en `contenido_nevado.py` y `componentes/Nevado.jsx`. Cada nivel es una parada de la subida (entrada, albergue, bosque, lagunas, cráter, cumbre…), con 3 teporingos, y lleva `faseCPA`. Mapa nevado (de noche, con copos) con sendero de tierra y título propio. Las respuestas con decimales, fracciones o cociente y residuo van como opción (el campo numérico solo lee enteros). Al terminar: constancia de alpinista, sticker de la bolita de nieve (`esfera`) y 2 trajes de baño (`tolantongo-short`, `tolantongo-completo`), porque el siguiente mundo será las Grutas de Tolantongo.
-  - Los mundos temáticos (Canal, Centro, FES y Nevado) se registran en `MUNDOS_TEMATICOS` (`contenido.py`) y en `componentes/Temas.jsx`. Terminan con **examen general**: certificado + 2 trajes de subculturas al azar (de estilos y subculturas distintos); ponerse uno abre el mundo siguiente. El profesor ve el reporte del examen en Diagnóstico.
-  - Módulo `multiplicacion`: mundo m2 "El mercado" (Mundo 5, 4 retos; se abre con un traje de Tolantongo). **La tiendita (m1) se quitó**: `cargar_contenido` borra de la base los mundos que ya no están en el contenido.
+  - Mundo 5 **"Las Grutas de los Números"** (5.º de primaria, Hidalgo: de Pachuca a las Grutas de Tolantongo, de Gera, 28 nov): 12 niveles de 3 ejercicios en `contenido_tolantongo.py` (`LECCION_ID="t5"`, `TEMA="tolantongo"`) y `componentes/Tolantongo.jsx`. Cada nivel es una **parada del Tuzobús** (terminal con el Reloj de Pachuca, barranca, pozas, río, cascada, puesto de pastes, tienda, puente colgante, palapas, tirolesa, túnel y gruta), con 3 **tuzas**, y lleva `faseCPA`. Mapa de agua turquesa con la carretera del Tuzobús y vapor termal. Dibujos nuevos: tabla de valor posicional de 6 cifras (`cifras`), plano/croquis (`plano`, con `lado: "izq"` para que no se encimen los nombres), `circulo`, `figura_area` (base y altura), `porcentaje`, `equivalencia` y `dados`. Adelantos de 6.º que pidió el equipo: puntos (x, y) y la media. Al terminar: constancia de explorador de grutas, sticker de la postal (`postal`) y 2 trajes de Yucatán (`maya-guayabera`, `maya-hipil`), porque el siguiente mundo será la zona maya.
+  - Los mundos temáticos (Canal, Centro, FES, Nevado y Tolantongo) se registran en `MUNDOS_TEMATICOS` (`contenido.py`) y en `componentes/Temas.jsx`. Terminan con **examen general**: certificado + 2 trajes de subculturas al azar (de estilos y subculturas distintos); ponerse uno abre el mundo siguiente. El profesor ve el reporte del examen en Diagnóstico.
+  - Módulo `multiplicacion`: mundo m2 "El mercado" (Mundo 6, 4 retos; se abre con un traje de Yucatán). **La tiendita (m1) se quitó**: `cargar_contenido` borra de la base los mundos que ya no están en el contenido.
   - La división (`÷`) solo está en los ejercicios (`OPERACIONES_EJERCICIOS` en `juego.py`); el tutor de IA sigue con `OPERACIONES` (sin división).
   - El resto dice "próximamente": división, fracciones, suma-resta, valor-posicional, decimales, geometría y medición.
 - **Sin vidas:** la barra de arriba ya no muestra corazones (parecían vidas). El bienestar de Mix vive en la Mochila.
@@ -92,14 +93,16 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
   - Antes de subir: `git pull origin dev`.
 - Hacer commit o push solo cuando quien está trabajando lo pida.
 
-### Cambios sin subir a propósito (solo en la compu de Victor: NO subir ni descartar)
+### Deploy en Foundathyon (28 nov)
 
-Preparativos para una base PostgreSQL compartida. Por ahora cada quien usa su **SQLite local**; Victor quiere conservarlos para más adelante.
-- `backend/pyproject.toml` + `uv.lock`: agregan `psycopg[binary]`.
-- `backend/app/db.py`: `DEFAULT FALSE` en lugar de `0`, para que funcione en Postgres.
-- `backend/.env.example`: comentarios para Neon o Supabase.
-
-Al hacer commit de otra cosa, agrega solo las rutas de ese cambio. Si hay que tocar `pyproject.toml` o `uv.lock`, arma el commit desde la versión de `HEAD` con solo la dependencia nueva (`uv add --no-sync <paquete>`) y después vuelve a agregar `psycopg[binary]` encima.
+La app está publicada en **https://mix-sinapsis.foundathyon.dev** (Foundathyon, plan Starter de cortesía del hack hasta el 26 feb 2027; organización "Sinapsis", proyecto "Mix", app `sinapsis-v2`).
+- **Se publica sola con cada push a `main`** (workflow `.github/workflows/foundathyon.yml`, lo escribe Foundathyon: no editarlo a mano). El camino es el de siempre: `victor` → PR a `dev` → PR a `main`.
+- **Un solo servicio** (256 MB; usa ≈120 MB): el `Dockerfile` de la raíz construye el frontend y FastAPI lo sirve en `/` junto con `/api`. Mismo dominio, así que la cookie y CORS no necesitan nada extra. En producción `/docs` está apagado. Ruta de salud: `/salud`.
+- **Base:** Postgres administrado `mix-db` (sin respaldos que se puedan restaurar). Lo que se hace en la app publicada vive ahí, aparte de los SQLite locales. `config.py` convierte la `DATABASE_URL` de la plataforma a `postgresql+psycopg://`.
+- **Variables** (Environment de la app): `DATABASE_URL`, `ENTORNO=produccion`, `SECRET_KEY`, `ANTHROPIC_API_KEY` y `DEMO_PASSWORD`. Nunca van en el repo.
+- **Cuentas demo** (`app/demo.py`, se crean al arrancar si existe `DEMO_PASSWORD`, solo la primera vez): `profe_mix` (grupo "3.º A" con 4 tareas y 7 alumnos), `nuevo_mix` (recién llegado), `experto_mix` (terminó todo el Mapa) y `luna_mix`, `sol_mix`, `rio_mix`, `ame_mix`, `leo_mix`. La contraseña es la de `DEMO_PASSWORD`; cambiar la variable no cambia la de las cuentas ya creadas.
+- **Ojo:** SQLite no revisa el largo de los `VARCHAR` y Postgres sí. Antes de subir contenido con textos largos, revisa el largo de la columna (`lecciones.concepto` pasó de 80 a 160 por eso).
+- **No probar inicios de sesión fallidos contra la app publicada:** el freno bloquea la cuenta y la IP 10 minutos (se borra con "Reiniciar" en Foundathyon).
 
 ## Tutor de IA (Victor)
 
@@ -107,6 +110,7 @@ Al hacer commit de otra cosa, agrega solo las rutas de ese cambio. Si hay que to
 - **Manual del tutor: `backend/app/agente.md`.** Personalidad, regla de oro (ayuda, no respuesta), formato, escalera de ayuda, cómo adaptarse al grado y a la forma de aprender (visual, auditiva, kinestésica, lógica, narrativa), fuentes confiables, emociones y seguridad. Se manda en cada mensaje junto con `docs/material-de-estudio/` (la progresión de todos los grados y el archivo del grado del alumno, sin las "Ideas de mundo"). **Para cambiar cómo se comporta Mix, edita ese archivo.**
 - `app/tutor.py` (carga el manual, filtro que bloquea respuestas con el resultado, límite por alumno), `app/rutas/tutor.py` (`POST /api/tutor`) y `tests/test_tutor.py` (Claude simulado, no gasta saldo).
 - **Dibujos:** Claude no genera imágenes. Contesta con un JSON fijo (`output_config.format`, esquema en `app/dibujos.py`) con el texto y, si ayuda, un `dibujo` (objetos, grupos, quitar, recta, decenas, monedas, gráfica o figura) que el chat pinta con los stickers del Mundo 1 (`VisualCanal` de `Canal.jsx`). Un dibujo fuera de límites se descarta; uno que al contarlo da el resultado hace que se use la respuesta por reglas.
+- **Sin emojis (25 nov):** la app no usa emojis (solo los símbolos ✓, ✗ y ★). `agente.md` le pide a Claude no usarlos y `tutor._sin_emojis` quita los que se le escapen.
 - Mix también contesta dudas de temas sin operación escaneada. Si el alumno escribe una cuenta en el chat ("cuánto es 345 x 12"), el filtro también bloquea su resultado.
 - **Contrato:** recibe `{ operacion?: {a, op, b, c}, mensaje, historial, grado?, ejercicio?, turno?, recibido? }` (el grado es el que eligió al registrarse, p. ej. `"Primaria • 4°"`; `turno` y `recibido`, ver "Sincronía" abajo) y regresa `{ respuesta, origen: "claude" | "reglas", dibujo }`.
 - **Clave:** `ANTHROPIC_API_KEY` en `backend/.env`; nunca se sube. **Sin clave, sin internet, si Claude rechaza o si el alumno pasa su límite (40/hora, 150/día), usa las pistas por reglas.** Así a nadie se le rompe la app. Cada quien puede trabajar sin clave.
@@ -173,9 +177,7 @@ Al hacer commit de otra cosa, agrega solo las rutas de ese cambio. Si hay que to
 Prioridades para la entrega:
 1. **IA real:** el tutor y la lectura de la foto ya usan Claude; falta probar con fotos reales y comparar Haiku contra Sonnet.
 2. **Contenido:** cerrar un grado completo (3.º de primaria: multiplicación + división + fracciones, unos 12 retos por mundo). El Mundo 3 (FES, 3.º) ya está; el **diagnóstico según el grado** ya está (Samuel, 25 nov).
-3. **Publicarla:**
-   - Frontend en Vercel o Netlify, y backend en Render o Railway, con Postgres (ahí sirven los cambios guardados de arriba).
-   - GitHub Actions que corra las pruebas en cada push.
+3. **Publicarla:** ✓ ya está en Foundathyon (ver "Deploy"). Falta un GitHub Actions que corra las pruebas en cada push.
 4. **Presentación:** video de respaldo de la demo y pasar `dev` a `main`.
 
 Limpieza (baja prioridad):
@@ -185,6 +187,15 @@ Limpieza (baja prioridad):
 - `docs/selva-matematica` es del diseño anterior.
 
 Por ahora no: la Mochila (la hace Adrian), más pantallas ni más personalización.
+
+## Video y ficha de entrega (25 nov)
+
+- **Video pitch final:** `~/Documentos/mix-video/out/mix-final.mp4` (2:41, música "Happy Mistake" de RKVC). Está fuera del repo; es un proyecto de Remotion (`src/Escuela.jsx`, estilo de hoja de cuaderno) que reusa `node_modules` del video de VNV.
+  - Orden: problemática → Mix ("no piensa por ti… ¡piensa contigo!") → demo en vivo (6 × 7 = 13) → profe → por qué es diferente → mascota y cuarto → Hecho para México → "Hecho por el equipo Sinapsis".
+  - El equipo se presenta como **equipo Sinapsis** (son 5 y una integrante no es de la FES Aragón).
+  - La demo se grabó con `demo.mjs` (puppeteer). **No tomar capturas mientras se graba:** cada `page.screenshot` mete cuadros "acercados" en la grabación.
+- **Ficha técnica:** `docs/ficha-tecnica.md` (stack, adecuación a México y qué falta para llevarlo a la realidad).
+- Arreglo que salió al grabar: en una multiplicación a la que solo le falta un grupo, el pasito ya no dice "¿cuánto son 1 grupos de 7?", sino "Te falta 1 grupo de 7. Súmaselo: ¿cuánto es 35 + 7?" (`pasitos.py`).
 
 ## Documentos
 
