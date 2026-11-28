@@ -1486,11 +1486,16 @@ a.trajinera-nodo:focus-visible { outline: 3px solid var(--st-naranja-2); outline
 .tol-dados { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 320px; }
 
 /* Dato curioso de matemáticos: al terminar un nivel y en el álbum de Perfil → Stickers. */
-.dato-mate { display: flex; align-items: center; gap: 16px; border: 2px dashed #ffc58f; }
-.dato-mate-arte { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--st-naranja-suave, #fff1e4); }
-.dato-mate-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.dato-mate-chip { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #ffe2c7; color: #a4470f; }
-@media (max-width: 639px) { .dato-mate { flex-direction: column; text-align: center; } .dato-mate-chip { align-self: center; } }
+.dato-mate-fondo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(20, 16, 40, .55);
+  animation: dato-mate-aparece .2s ease-out both; }
+.dato-mate { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); text-align: center;
+  border: 2px dashed #ffc58f; animation: dato-mate-entra .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.dato-mate-texto { margin: 4px 0 8px; }
+.dato-mate-arte { display: grid; place-items: center; width: 176px; height: 176px; border-radius: 50%; background: var(--st-naranja-suave, #fff1e4); }
+.dato-mate-chip { padding: 2px 12px; border-radius: 999px; background: #ffe2c7; color: #a4470f; }
+@keyframes dato-mate-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dato-mate-entra { from { transform: translateY(16px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dato-mate-fondo, .dato-mate { animation: none; } }
 .mate-carta summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .mate-carta summary::-webkit-details-marker { display: none; }
 .mate-carta.falta summary { cursor: default; }

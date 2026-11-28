@@ -191,9 +191,9 @@ export default function Reto({ retoId }) {
               {!lleno ? 'Siguiente ejercicio' : ultimo ? 'Ir al examen general' : palabras.irSiguiente}
             </button>
           </section>
-          {lleno && !resultado.repaso && (
+          {lleno && (
             <DatoMatematico persona={matematicoDe(reto.mundo, reto.nivel, mundos)} nombreAjolote={estado.nombreAjolote}
-              nuevo={esStickerNuevo(estado, reto.mundo, reto.nivel, mundos)} />
+              nuevo={!resultado.repaso && esStickerNuevo(estado, reto.mundo, reto.nivel, mundos)} />
           )}
         </div>
       );
