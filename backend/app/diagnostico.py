@@ -246,11 +246,11 @@ def resumen(resultados: dict[str, bool]) -> list[dict]:
 #   - domina (6 a 8 aciertos de 8): empieza en el mundo de su grado;
 #   - repasa (3 a 5): empieza en el mundo de lo que le falta;
 #   - le cuesta (0 a 2): un mundo antes, para ir con calma.
-# Del 5.º en adelante todavía no hay mundos de su grado: empiezan en el último que hay.
+# Del 6.º en adelante todavía no hay mundos de su grado: empiezan en el último que hay.
 # Los mundos anteriores al de inicio quedan abiertos para repasar; nunca se cierra uno que ya estaba abierto.
 # Borrador: los cortes los debe revisar una maestra o un maestro.
 
-MUNDOS_POR_GRADO = ("x1", "c2", "f3", "n4")  # Canal (1.º), Centro (2.º), FES (3.º), Nevado (4.º)
+MUNDOS_POR_GRADO = ("x1", "c2", "f3", "n4", "t5")  # Canal (1.º), Centro (2.º), FES (3.º), Nevado (4.º), Grutas (5.º)
 
 # grado: (si domina, si repasa, si le cuesta)
 INICIO = {
@@ -258,11 +258,11 @@ INICIO = {
     "P2": ("c2", "x1", "x1"),
     "P3": ("f3", "c2", "x1"),
     "P4": ("n4", "f3", "c2"),
-    "P5": ("n4", "n4", "f3"),
-    "P6": ("n4", "n4", "n4"),
-    "S1": ("n4", "n4", "n4"),
-    "S2": ("n4", "n4", "n4"),
-    "S3": ("n4", "n4", "n4"),
+    "P5": ("t5", "n4", "f3"),
+    "P6": ("t5", "t5", "n4"),
+    "S1": ("t5", "t5", "t5"),
+    "S2": ("t5", "t5", "t5"),
+    "S3": ("t5", "t5", "t5"),
     None: ("n4", "f3", "c2"),  # examen general (nivel de 3.º y 4.º)
 }
 

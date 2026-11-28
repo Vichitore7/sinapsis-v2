@@ -17,7 +17,7 @@ Equipo Sinapsis · UniconHub Hack / Claude Build Day (28 de noviembre de 2026).
 | **Examen diagnóstico por grado** | 8 preguntas según el grado; con el resultado, el alumno empieza en el mundo que le toca ([`diagnostico.py`](backend/app/diagnostico.py)). |
 | **Memoria de aprendizaje** | Por alumno y por tema, solo conteos y etiquetas (nunca el texto del chat). Mix la recibe en cada mensaje para adaptar sus pistas ([`aprendizaje.py`](backend/app/aprendizaje.py)). |
 | **Aula para el profesor** | Tareas por módulo que el alumno resuelve en papel y escanea; gráfica por tema y "Tutor sugiere" con lo que domina y lo que no. |
-| **4 mundos jugables** | Xochimilco (1.º), Centro de la CDMX (2.º), FES Aragón (3.º) y Nevado de Toluca (4.º): 12 niveles cada uno, método concreto → pictórico → abstracto. |
+| **5 mundos jugables** | Xochimilco (1.º), Centro de la CDMX (2.º), FES Aragón (3.º), Nevado de Toluca (4.º) y Grutas de Tolantongo (5.º): 12 niveles cada uno, método concreto → pictórico → abstracto. |
 | **Funciona sin IA** | Sin clave, sin internet o al llegar al límite por alumno, Mix sigue ayudando con pistas por reglas. |
 
 **Calidad:** 279 pruebas de backend (pytest), 42 de frontend (Vitest) y una evaluación pedagógica de 30 escenarios con un juez de IA (4.8 de 5 en "guía sin dar la respuesta"; [reporte completo](docs/evaluacion-tutor-2026-11-24.md), código en [`backend/evaluacion/`](backend/evaluacion)).
@@ -261,7 +261,7 @@ Si nada de esto funciona: copia **el error de la terminal del backend** (ahí ap
 |---|---|---|
 | **Cuenta** | Apodo + contraseña + código de recuperación (sin correo). Elige su grado al registrarse. | Igual. |
 | **Diagnóstico** | Examen de entrada de 8 preguntas según su grado. Lo pone en el mundo que le toca y le da el traje de ese mundo. | Gráfica por tema (dificultad / comprende / domina), filtros por alumno y "Tutor sugiere". Exporta a CSV. |
-| **Mapa** | 4 mundos temáticos de 12 niveles; cada uno termina con un examen general, certificado y trajes que abren el mundo siguiente. | — |
+| **Mapa** | 5 mundos temáticos de 12 niveles; cada uno termina con un examen general, certificado y trajes que abren el mundo siguiente. | — |
 | **Escáner + IA Tutor** | Foto (cámara o galería) → Mix lee la operación → el alumno confirma → chat con pistas y dibujos. | — |
 | **Aula** | Se une con un código. Ve sus tareas por módulo, las resuelve en el cuaderno y las escanea (una por una o la página completa). | Crea aulas y tareas por módulo (del banco por grado o propias) y ve cada respuesta explicada en palabras. |
 | **Habitación** | Acuario de Mix con stickers, tienda, trajes y cuidados sin costo (la mascota nunca se deteriora). | — |
@@ -297,7 +297,7 @@ backend/app/
   diagnostico.py              Examen de entrada por grado y mundo de inicio
   actividades.py              Tareas del aula por módulo y banco de ejercicios por grado
   servicio.py, juego.py       Mapa, intentos, exámenes de mundo, trajes, cuidados
-  contenido*.py               Mundos: Canal (1.º), Centro (2.º), FES (3.º), Nevado (4.º)
+  contenido*.py               Mundos: Canal (1.º), Centro (2.º), FES (3.º), Nevado (4.º), Grutas (5.º)
   demo.py, semilla.py         Cuentas demo
   rutas/                      Endpoints (auth, juego, aulas, actividades, tutor, escaner, diagnostico, habitacion…)
 backend/tests/                Pruebas (pytest)
@@ -307,7 +307,7 @@ frontend/src/
   estado/store.jsx            Sesión y estado (el servidor es la fuente de verdad)
   pantallas/                  Inicio, Mapa, Reto, Escaner, EscanerTarea, MiAula, Habitacion, Perfil,
                               ExamenDiagnostico, ExamenMundo, Aulas, ActividadesAula, DiagnosticoProfe…
-  componentes/                Mix (Ajolote), mundos (Canal, CDMX, FES, Nevado), DibujoTutor…
+  componentes/                Mix (Ajolote), mundos (Canal, CDMX, FES, Nevado, Tolantongo), DibujoTutor…
   logica/                     Operaciones (espejo de operaciones.py), imagen, juego
   habitacion/                 Acuario de Mix
 docs/
@@ -339,7 +339,7 @@ Dockerfile                    Construye el frontend y lo sirve con FastAPI (depl
 
 - [ ] Revisión pedagógica del contenido por una maestra o un maestro (hoy es borrador).
 - [ ] Probar la lectura con más fotos reales de cuaderno.
-- [ ] Mundos de 5.º y 6.º de primaria y de secundaria.
+- [ ] Mundos de 6.º de primaria y de secundaria.
 - [ ] Piloto en una escuela para medir el avance con el diagnóstico de entrada.
 - [ ] Aviso de privacidad y consentimiento de madres, padres o tutores.
 

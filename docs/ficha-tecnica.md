@@ -55,7 +55,7 @@ No se requieren grandes inversiones:
 3. **Revisión docente:** el contenido es un borrador hasta que lo revise una maestra o un maestro.
 4. **Piloto en una escuela:** probar la lectura con fotos reales de cuaderno y medir el avance con el diagnóstico de entrada.
 5. **Aviso de privacidad** conforme a la ley mexicana de protección de datos personales y consentimiento de madres, padres o tutores.
-6. **Más contenido:** hoy están completos los mundos de 1.º a 4.º de primaria. Falta cerrar 5.º y 6.º de primaria y secundaria.
+6. **Más contenido:** hoy están completos los mundos de 1.º a 5.º de primaria. Falta cerrar 6.º de primaria y secundaria.
 
 ## Cómo correrlo
 

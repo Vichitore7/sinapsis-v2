@@ -30,8 +30,8 @@ def _abiertos(c):
     ("P2", 8, "c2"), ("P2", 4, "x1"),
     ("P3", 7, "f3"), ("P3", 5, "c2"), ("P3", 1, "x1"),
     ("P4", 6, "n4"), ("P4", 3, "f3"), ("P4", 2, "c2"),
-    ("P5", 8, "n4"), ("P5", 0, "f3"),
-    ("S2", 0, "n4"),
+    ("P5", 8, "t5"), ("P5", 4, "n4"), ("P5", 0, "f3"),
+    ("P6", 8, "t5"), ("P6", 0, "n4"), ("S2", 0, "t5"),
     (None, 8, "n4"), (None, 4, "f3"), (None, 0, "c2"),
 ])
 def test_tabla_de_inicio(grado, aciertos, mundo):
@@ -144,7 +144,7 @@ def test_jugar_un_mundo_saltado_cuyo_premio_ya_tiene_lo_cuenta_como_superado(cli
 @pytest.mark.parametrize(("grado", "aciertos", "frase"), [
     ("P4", 8, "mundo de tu grado"), ("P1", 0, "mundo de tu grado"), ("P1", 8, "mundo de tu grado"),
     ("P4", 4, "lo que te falta"), ("P4", 0, "con calma"),
-    ("S2", 8, "preparando los mundos de tu grado"), ("P5", 8, "preparando"),
+    ("S2", 8, "preparando los mundos de tu grado"), ("P6", 8, "preparando"), ("P5", 8, "mundo de tu grado"),
 ])
 def test_el_motivo_dice_la_verdad(grado, aciertos, frase):
     nivel = diagnostico.nivel_resultado(aciertos, 8)
@@ -152,3 +152,11 @@ def test_el_motivo_dice_la_verdad(grado, aciertos, frase):
     assert frase in texto
     if grado == "P1":
         assert "mundos de antes" not in texto  # el Canal no tiene mundos antes
+
+
+def test_en_las_grutas_recibe_los_trajes_de_tolantongo(cliente):
+    _registrar(cliente, "nube", "P5")
+    r = _responder(cliente, "P5", 8)
+    assert r["ubicacion"]["leccion_id"] == "t5" and r["ubicacion"]["numero"] == 5
+    assert [t["id"] for t in r["ubicacion"]["trajes"]] == ["tolantongo-short", "tolantongo-completo"]
+    assert set(_abiertos(cliente)) == {"x1", "c2", "f3", "n4", "t5"}
