@@ -16,8 +16,10 @@ describe('Acuario día y noche', () => {
     expect(rutaIlustracion('iconos/dormir.svg', true)).toBe('iconos/dormir.svg');
   });
   it('cada ilustración tiene dos variantes con dimensiones originales', () => {
-    const recursos = [catalogo.escenario, ...catalogo.stickers];
-    expect(catalogo.stickers).toHaveLength(18);
+    const { ancho, alto } = catalogo.escenario;
+    const recursos = [catalogo.escenario, ...catalogo.habitaciones.map(h => ({ ...h, ancho, alto })), ...catalogo.stickers];
+    expect(catalogo.stickers).toHaveLength(68);
+    expect(catalogo.habitaciones).toHaveLength(6);
     for (const r of recursos) {
       const paths = [false,true].map(n => resolve('public/habitacion', rutaIlustracion(r.imagen,n)));
       expect(paths.every(p => existsSync(p))).toBe(true);

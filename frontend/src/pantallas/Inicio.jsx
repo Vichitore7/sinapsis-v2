@@ -1,5 +1,5 @@
 // Inicio del alumno: Mix saluda y pregunta si queda algo pendiente.
-// Izquierda: cursos pendientes (llevan a Mi Aula) e "Ir al Mapa". Derecha: misiones del día.
+// Izquierda: cursos pendientes (llevan a Mi Aula) e "Ir al Mapa". Derecha: misiones del día y la habitación del ajolote.
 import { useEffect, useState } from 'react';
 import { useJuego } from '../estado/store.jsx';
 import { api } from '../api.js';
@@ -7,6 +7,7 @@ import { ir } from '../ruta.js';
 import Ajolote from '../componentes/Ajolote.jsx';
 import I from '../componentes/IconosUI.jsx';
 import { estadoAjolote, hoy, loQuePide } from '../logica/juego.js';
+import MiHabitacion from '../habitacion/MiHabitacion.jsx';
 
 const ICONO_MODULO = { multiplicacion: '×', division: '÷', fracciones: '½', 'suma-resta': '±', decimales: '0.1', 'valor-posicional': '#', geometria: '△', medicion: 'cm' };
 
@@ -138,7 +139,7 @@ export default function Inicio() {
           </a>
         </div>
 
-        <aside className="col-4">
+        <aside className="col-4 pila-lg">
           <section className="tarjeta">
             <div className="fila-entre" style={{ marginBottom: 10 }}>
               <h2 className="t-md" style={{ margin: 0 }}><I n="diana" tamano={20} className="texto-naranja" /> Misiones</h2>
@@ -157,6 +158,7 @@ export default function Inicio() {
             </ul>
             <p className="cuerpo-sm texto-suave" style={{ margin: '10px 0 0' }}>Racha: {estado.rachaDias} día{estado.rachaDias === 1 ? '' : 's'} · ★ {estado.estrellas}</p>
           </section>
+          <MiHabitacion />
         </aside>
       </div>
     </div>

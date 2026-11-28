@@ -63,6 +63,8 @@ export const api = {
   habitacion: () => pedir('GET', '/habitacion'),
   guardarHabitacion: (d) => pedir('PUT', '/habitacion', d),
   comprarSticker: (stickerId) => pedir('POST', '/habitacion/compras', { stickerId }),
+  comprarFondo: (fondoId) => pedir('POST', '/habitacion/fondos/compras', { fondoId }),
+  comprarAmpliacion: (nivel) => pedir('POST', '/habitacion/ampliaciones/compras', { nivel }),
 
   // Aulas
   aulas: () => pedir('GET', '/aulas'),
@@ -93,6 +95,8 @@ export const api = {
   entregarActividad: (actId) => pedir('POST', `/actividades/${actId}/entregar`),
   comprensionGrupo: (aulaId) => pedir('GET', `/aulas/${aulaId}/comprension`),
   comprensionAlumno: (aulaId, alumnoId) => pedir('GET', `/aulas/${aulaId}/alumnos/${alumnoId}/comprension`),
+  // Panel "Avance" del aula: semáforo, gráficas, avisos y grupos de refuerzo en una llamada.
+  avanceAula: (aulaId) => pedir('GET', `/aulas/${aulaId}/avance`),
 
   // Examen diagnóstico (alumno)
   diagnostico: () => pedir('GET', '/diagnostico'),
@@ -145,6 +149,7 @@ export function adaptarEstado(r) {
     ultimaActividad: r.ultima_actividad,
     completados: r.completados,
     mundosTerminados: r.lecciones_terminadas,
+    mundoInicial: r.leccion_inicial || null, // donde lo puso el examen diagnóstico
     stickers: r.stickers,
     ejemplosVistos: r.ejemplos_vistos,
     stats: {

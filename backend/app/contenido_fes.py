@@ -65,12 +65,12 @@ _P_SIGNO = ["Compara qué parte pintada es más grande.",
 
 def _p_por_10(a, b):
     return [f"Piensa en {b} como {b // 100 if b % 100 == 0 else b // 10} {'centenas' if b % 100 == 0 else 'decenas'}.",
-            f"Primero multiplica sin los ceros y luego agrégalos al final.",
+            "Primero multiplica sin los ceros y luego agrégalos al final.",
             f"También puedes sumar {a} veces: {' + '.join([str(b)] * a)}."]
 
 
 def _p_arreglo(f, c):
-    return [f"¿Cuántas filas hay y cuántos hay en cada fila?",
+    return ["¿Cuántas filas hay y cuántos hay en cada fila?",
             f"Cada fila tiene lo mismo: puedes sumar {c} + {c} + … tantas veces como filas.",
             f"Eso es lo mismo que {f} × {c}."]
 

@@ -1,0 +1,69 @@
+/* Panel "Avance" del aula (componentes/AvanceAula.jsx). Semáforo: blanco = nuevo, rojo = necesita refuerzo,
+   amarillo = aprendiendo, verde = dominado. Cada color lleva además una marca (–, !, ~, ✓) para no depender solo
+   del color. Texto sobre cada color con contraste ≥ 4.5:1. Archivo aparte para no chocar con stitch.css. */
+:root {
+  --sem-rojo: #c62828; --sem-rojo-texto: #ffffff;
+  --sem-amarillo: #f5c518; --sem-amarillo-texto: #3d2a00;
+  --sem-verde: #1b7a3d; --sem-verde-texto: #ffffff;
+  --sem-blanco: #ffffff; --sem-blanco-texto: #47454f; --sem-blanco-borde: #c9bfb4;
+}
+:root[data-tema="oscuro"] {
+  --sem-rojo: #ef5350; --sem-rojo-texto: #1a0505;
+  --sem-amarillo: #ffd54f; --sem-amarillo-texto: #2b1d00;
+  --sem-verde: #4caf73; --sem-verde-texto: #04170b;
+  --sem-blanco: #1f1b38; --sem-blanco-texto: #d9d5f0; --sem-blanco-borde: #6c6599;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --sem-rojo: #ef5350; --sem-rojo-texto: #1a0505;
+    --sem-amarillo: #ffd54f; --sem-amarillo-texto: #2b1d00;
+    --sem-verde: #4caf73; --sem-verde-texto: #04170b;
+    --sem-blanco: #1f1b38; --sem-blanco-texto: #d9d5f0; --sem-blanco-borde: #6c6599;
+  }
+}
+
+.sem-rojo { background: var(--sem-rojo); color: var(--sem-rojo-texto); }
+.sem-amarillo { background: var(--sem-amarillo); color: var(--sem-amarillo-texto); }
+.sem-verde { background: var(--sem-verde); color: var(--sem-verde-texto); }
+.sem-blanco { background: var(--sem-blanco); color: var(--sem-blanco-texto); box-shadow: inset 0 0 0 1.5px var(--sem-blanco-borde); }
+/* En las barras apiladas (BarrasApiladas) el texto toma el color de cada semáforo. */
+.comp-seg.sem-rojo { color: var(--sem-rojo-texto); }
+.comp-seg.sem-amarillo { color: var(--sem-amarillo-texto); }
+.comp-seg.sem-verde { color: var(--sem-verde-texto); }
+.comp-seg.sem-blanco { color: var(--sem-blanco-texto); }
+
+.sem-muestra { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font: 800 11px/1 var(--font-body); vertical-align: -3px; }
+.comp-muestra.sem-blanco, .comp-muestra.sem-rojo, .comp-muestra.sem-amarillo, .comp-muestra.sem-verde { width: 12px; height: 12px; }
+.sem-leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font: 500 13px/18px var(--font-body); color: var(--st-tinta); }
+
+/* Tabla: scroll horizontal en celular con la columna de nombres fija. */
+.sem-caja { position: relative; }
+.sem-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+.sem-tabla { border-collapse: separate; border-spacing: 4px; min-width: 100%; font: 600 13px/18px var(--font-body); }
+.sem-tabla thead th { font: 800 12px/16px var(--font-body); color: var(--st-suave); text-align: center; padding: 4px 6px; white-space: nowrap; }
+.sem-tabla thead th.sem-fija { text-align: left; }
+.sem-fija { position: sticky; left: 0; z-index: 1; background: var(--st-superficie); text-align: left; padding: 4px 10px 4px 2px; min-width: 110px; max-width: 160px; }
+.sem-nombre { background: none; border: 0; padding: 0; font: 800 14px/18px var(--font-body); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.sem-tabla td { padding: 0; min-width: 118px; }
+.sem-celda { width: 100%; min-height: 40px; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; cursor: pointer; font: 700 12px/16px var(--font-body); }
+.sem-celda > span:first-child { font-weight: 800; font-size: 14px; }
+.sem-celda:focus-visible { outline: 3px solid var(--st-tinta); outline-offset: 2px; }
+.sem-tip { max-width: 280px; white-space: normal; z-index: 5; }
+@media (max-width: 639px) { .sem-celda-texto { display: none; } .sem-tabla td { min-width: 64px; } }
+
+.sem-dos { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .sem-dos { grid-template-columns: 1fr 1fr; } }
+
+.sem-atencion { border-left: 5px solid var(--sem-amarillo); }
+.sem-avisos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sem-avisos > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sem-avisos .enlace, .comp-lista .enlace { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; cursor: pointer; }
+.sem-avisos .chip { white-space: normal; }
+
+.sem-grupos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.sem-grupo { display: flex; flex-direction: column; gap: 8px; }
+.sem-grupo .chip { align-self: flex-start; }
+
+.aviso-ok { padding: 10px 14px; border-radius: 12px; background: var(--st-verde-claro); color: var(--st-verde-texto); font: 700 14px/20px var(--font-body); }
+.para-lista { list-style: none; padding: 0; }
+.chip-quitar { border: 0; background: none; color: inherit; font: 800 14px/1 var(--font-body); cursor: pointer; padding: 0 0 0 4px; }

@@ -320,6 +320,95 @@ function Flor({ x, y, color }) {
   );
 }
 
+// ---------- Piezas de los trajes de Yucatán (premio del Mundo 5, rumbo a la zona maya) ----------
+
+function Alpargatas() {
+  return (
+    <g {...C} strokeWidth="2">
+      <ellipse cx="72" cy="180" rx="16" ry="6" fill="#e8d7b9" /><ellipse cx="128" cy="180" rx="16" ry="6" fill="#e8d7b9" />
+      <path d="M62 177 Q72 170 82 177 M118 177 Q128 170 138 177" fill="none" stroke="#8b5a2b" strokeWidth="3" />
+    </g>
+  );
+}
+
+function Bordado({ y, colores = [R.rosa, R.amarillo, R.verde, R.morado] }) {
+  return (
+    <g>
+      <rect x="60" y={y - 7} width="80" height="14" fill="#fff6e0" />
+      {[68, 82, 96, 110, 124].map((x, i) => <Flor key={x} x={x + 4} y={y} color={colores[i % colores.length]} />)}
+      {[62, 76, 90, 104, 118, 132].map((x) => <path key={x} d={`M${x} ${y + 5} q3 -4 6 0`} fill="none" stroke={R.verde} strokeWidth="1.5" />)}
+    </g>
+  );
+}
+
+// ---------- Piezas de los trajes de profesiones y del guardián de la monarca ----------
+
+const MONARCA = { naranja: '#f58a1f', vena: '#1f1b2e' };
+
+/** Mariposa monarca chiquita (para el sombrero o la ropa). */
+function MiniMonarca({ x, y, s = 1, giro = 0 }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${giro}) scale(${s})`} stroke="var(--tinta)" strokeWidth={1.6 / s} strokeLinejoin="round">
+      <path d="M0 0 Q-11 -13 -15 -4 Q-15 4 0 2 Z M0 0 Q11 -13 15 -4 Q15 4 0 2 Z" fill={MONARCA.naranja} />
+      <path d="M0 2 Q-10 4 -9 11 Q-3 13 0 3 Z M0 2 Q10 4 9 11 Q3 13 0 3 Z" fill={MONARCA.naranja} />
+      <path d="M-5 -3 L-11 -6 M5 -3 L11 -6" stroke={MONARCA.vena} strokeWidth={1.2 / s} />
+      <path d="M0 -4 V8" stroke={MONARCA.vena} strokeWidth={2.4 / s} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Ala grande de monarca para la espalda (lado izquierdo; el derecho es su espejo). */
+function AlaMonarca({ espejo }) {
+  return (
+    <g transform={espejo ? 'translate(200 0) scale(-1 1)' : undefined}>
+      <g {...C}>
+        <path d="M66 138 Q34 98 12 120 Q4 150 62 156 Z" fill={MONARCA.naranja} />
+        <path d="M64 156 Q22 158 24 186 Q42 198 72 170 Z" fill={MONARCA.naranja} />
+      </g>
+      <path d="M64 142 L22 122 M62 148 L14 140 M64 160 L32 182 M66 164 L46 190" stroke={MONARCA.vena} strokeWidth="2" fill="none" strokeLinecap="round" />
+      {[[16, 124], [12, 136], [14, 148], [26, 184], [36, 192]].map(([cx, cy]) => <circle key={cx + cy} cx={cx} cy={cy} r="2" fill={R.blanco} />)}
+    </g>
+  );
+}
+
+function Zapatos({ color, suela = R.negro }) {
+  return (
+    <g {...C} strokeWidth="2">
+      <ellipse cx="72" cy="178" rx="15" ry="8" fill={color} /><ellipse cx="128" cy="178" rx="15" ry="8" fill={color} />
+      <path d="M60 181 H84 M116 181 H140" stroke={suela} strokeWidth="2.5" />
+    </g>
+  );
+}
+
+// ---------- Piezas de los atuendos de matemáticos (stickers que se ganan al terminar cada nivel) ----------
+
+function Laurel({ color = '#5f9a3a' }) {
+  const hojas = [[50, 76, -50], [58, 62, -35], [70, 52, -20], [84, 46, -8], [116, 46, 8], [130, 52, 20], [142, 62, 35], [150, 76, 50]];
+  return (
+    <g>
+      <path d="M48 80 Q100 30 152 80" fill="none" stroke={color} strokeWidth="3" />
+      {hojas.map(([x, y, a]) => <ellipse key={x} cx={x} cy={y} rx="9" ry="4.5" fill={color} {...C} strokeWidth="1.5" transform={`rotate(${a} ${x} ${y})`} />)}
+    </g>
+  );
+}
+
+function Toga({ color, banda }) {
+  return (
+    <g>
+      <rect x="60" y="124" width="80" height="58" fill={color} />
+      <path d="M60 150 L140 178 L140 186 L60 158 Z" fill={banda} />
+    </g>
+  );
+}
+
+function CabelloCorto({ color }) {
+  return <path d="M40 86 Q40 38 100 36 Q160 38 160 86 Q150 64 128 60 Q100 56 72 60 Q50 64 40 86 Z" fill={color} {...C} />;
+}
+
+function Cuello({ color = R.blanco }) {
+  return <path d="M74 152 L100 166 L126 152 L122 162 L100 172 L78 162 Z" fill={color} {...C} strokeWidth="1.5" />;
+}
+
 // ---------- Los 20 trajes de subculturas + los 2 atuendos de la FES + los 2 del Nevado + los 2 de Tolantongo ----------
 
 export const SUBCULTURAS = {
@@ -793,5 +882,387 @@ export const SUBCULTURAS = {
         <Chanclas color="#7b5cd6" />
       </g>
     ),
+  },
+  // ---------- Rumbo a la zona maya, Yucatán (premio del Mundo 5): trajes típicos ----------
+  'maya-guayabera': {
+    tocado: () => (
+      <g {...C}>
+        <ellipse cx="100" cy="58" rx="70" ry="12" fill="#f3e3b3" />
+        <path d="M62 58 Q62 20 100 18 Q138 20 138 58 Z" fill="#f3e3b3" />
+        <path d="M64 50 Q100 42 136 50 L136 56 Q100 48 64 56 Z" fill="#2b2738" strokeWidth="1.5" />
+        {[72, 88, 104, 120].map((x) => <path key={x} d={`M${x} 26 L${x + 6} 46`} stroke="#d9c58f" strokeWidth="1.5" />)}
+      </g>
+    ),
+    silueta: () => <><ellipse cx="100" cy="58" rx="74" ry="16" /><path d="M58 60 Q58 14 100 12 Q142 14 142 60 Z" /></>,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill={R.blanco} />
+        {[76, 88, 112, 124].map((x) => <path key={x} d={`M${x} 132 V182`} stroke="#d8d4e6" strokeWidth="3" />)}
+        <path d="M100 124 V182" stroke="#c9c6d8" strokeWidth="2" />
+        {[140, 154, 168].map((y) => <circle key={y} cx="104" cy={y} r="2.2" fill="#c9c6d8" />)}
+        <path d="M74 142 H88 V152 H74 Z M112 142 H126 V152 H112 Z" fill="none" stroke="#c9c6d8" strokeWidth="1.5" />
+      </g>
+    ),
+    detalles: () => (
+      <g>
+        <path d="M84 150 L100 168 L116 150 Z" fill={R.rojo} {...C} strokeWidth="2" />
+        <Alpargatas />
+      </g>
+    ),
+  },
+  'maya-hipil': {
+    tocado: () => (
+      <g>
+        <Flor x={60} y={64} color={R.rosa} /><Flor x={72} y={56} color={R.amarillo} />
+        <Flor x={86} y={52} color={R.rojo} /><Flor x={114} y={52} color={R.morado} />
+        <Flor x={128} y={56} color={R.rosa} /><Flor x={140} y={64} color={R.amarillo} />
+        <path d="M58 70 Q100 46 142 70" fill="none" stroke={R.verde} strokeWidth="3" strokeLinecap="round" />
+      </g>
+    ),
+    silueta: () => <path d="M50 74 Q100 38 150 74 L146 80 Q100 54 54 80 Z" />,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill={R.blanco} />
+        {/* Solo se ve el cuerpo debajo de la cabeza (y > 150): ahí va el bordado de flores y el holán de color. */}
+        <Bordado y={163} />
+        <rect x="60" y="174" width="80" height="8" fill="#ff7a6b" />
+      </g>
+    ),
+    detalles: () => <Alpargatas />,
+  },
+
+  // ---------- Trajes de profesiones: lo que Mix puede ser de grande ----------
+  matematicas: {
+    tocado: () => (
+      <g>
+        <Lentes tinte="rgba(190,230,255,.35)" />
+        {/* lápiz detrás de la branquia */}
+        <g {...C} strokeWidth="2" transform="rotate(-35 150 56)">
+          <rect x="126" y="51" width="40" height="10" rx="2" fill={R.amarillo} />
+          <rect x="166" y="51" width="8" height="10" rx="2" fill={R.rosa} />
+          <path d="M126 51 L114 56 L126 61 Z" fill={R.piel} />
+          <path d="M117 56 L114 56" strokeWidth="3" />
+        </g>
+      </g>
+    ),
+    silueta: (cabeza) => (
+      <>
+        <rect x="110" y="47" width="68" height="18" rx="6" transform="rotate(-35 150 56)" />
+        {!cabeza && <path d="M138 194 L190 194 L190 114 Z" />}
+      </>
+    ),
+    herramienta: () => (
+      <g {...C}>
+        {/* escuadra de acrílico */}
+        <path fillRule="evenodd" fill="rgba(54,194,107,.75)" d="M142 190 L186 190 L186 120 Z M160 182 L178 182 L178 152 Z" />
+        {[134, 146, 158, 170].map((y) => <path key={y} d={`M186 ${y} h-6`} strokeWidth="1.5" />)}
+      </g>
+    ),
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#2f3f86" />
+        <path d="M84 124 L100 140 L116 124 Z" fill={R.manta} />
+        <g stroke={R.blanco} strokeWidth="2.5" strokeLinecap="round" fill="none">
+          <path d="M72 160 h8 M76 156 v8" />
+          <path d="M89 157 l6 6 M95 157 l-6 6" />
+          <path d="M104 160 h8" /><circle cx="108" cy="156.5" r="1" fill={R.blanco} /><circle cx="108" cy="163.5" r="1" fill={R.blanco} />
+          <path d="M120 158 h8 M120 162 h8" />
+        </g>
+      </g>
+    ),
+    detalles: () => <Zapatos color="#8b5a2b" />,
+  },
+  astronauta: {
+    // El casco va encima de la cara: vidrio transparente para que se vea Mix.
+    tocado: () => (
+      <g>
+        <path d="M100 22 V8" stroke="var(--tinta)" strokeWidth="2.5" />
+        <circle cx="100" cy="8" r="5" fill={R.rojo} {...C} strokeWidth="2" />
+        <circle cx="100" cy="92" r="70" fill="rgba(170,220,255,.14)" {...C} strokeWidth="3" />
+        <path d="M54 54 Q70 34 96 30" fill="none" stroke={R.blanco} strokeWidth="6" strokeLinecap="round" opacity=".85" />
+        <path d="M148 120 Q158 106 160 92" fill="none" stroke={R.blanco} strokeWidth="4" strokeLinecap="round" opacity=".7" />
+        <path d="M56 140 Q100 160 144 140 L142 150 Q100 170 58 150 Z" fill={R.grisClaro} {...C} />
+      </g>
+    ),
+    silueta: () => <><circle cx="100" cy="92" r="73" /><circle cx="100" cy="8" r="7" /></>,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#f4f6fb" />
+        <rect x="60" y="172" width="80" height="5" fill={R.grisClaro} />
+        <rect x="86" y="157" width="28" height="12" rx="2" fill="#3a4a6b" />
+        <circle cx="93" cy="163" r="2.5" fill={R.rojo} /><circle cx="100" cy="163" r="2.5" fill={R.amarillo} /><circle cx="107" cy="163" r="2.5" fill={R.verde} />
+      </g>
+    ),
+    detalles: () => (
+      <g>
+        <Guantes color="#f4f6fb" />
+        <g {...C} strokeWidth="2">
+          <ellipse cx="72" cy="177" rx="17" ry="9" fill="#f4f6fb" /><ellipse cx="128" cy="177" rx="17" ry="9" fill="#f4f6fb" />
+          <path d="M58 180 H86 M114 180 H142" stroke={R.gris} strokeWidth="3" />
+        </g>
+      </g>
+    ),
+  },
+  ingenieria: {
+    tocado: () => (
+      <g {...C}>
+        <path d="M44 70 Q46 22 100 20 Q154 22 156 70 Z" fill={R.amarillo} />
+        <path d="M86 24 Q84 46 86 68 M114 24 Q116 46 114 68" fill="none" stroke={R.mostaza} strokeWidth="5" />
+        <path d="M30 72 Q100 58 170 72 Q172 80 160 80 Q100 70 40 80 Q28 80 30 72 Z" fill={R.mostaza} />
+      </g>
+    ),
+    silueta: (cabeza) => (
+      <>
+        <path d="M26 82 Q24 64 44 66 Q46 16 100 16 Q154 16 156 66 Q176 64 174 82 Z" />
+        {!cabeza && <><circle cx="178" cy="116" r="17" /><rect x="170" y="124" width="16" height="68" rx="7" /></>}
+      </>
+    ),
+    herramienta: () => (
+      <g {...C}>
+        {/* llave de tuercas */}
+        <rect x="172" y="128" width="12" height="62" rx="5" fill={R.gris} />
+        <path fillRule="evenodd" fill={R.gris} d="M164 118 Q164 100 178 100 Q192 100 192 118 Q192 132 178 132 Q164 132 164 118 Z M172 100 L172 114 L184 114 L184 100 Z" />
+      </g>
+    ),
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#3a86ff" />
+        <rect x="60" y="124" width="30" height="58" fill="#ff7a1a" /><rect x="110" y="124" width="30" height="58" fill="#ff7a1a" />
+        {[146, 164].map((y) => <g key={y}><rect x="60" y={y} width="30" height="5" fill="#e8eef7" /><rect x="110" y={y} width="30" height="5" fill="#e8eef7" /></g>)}
+        <rect x="92" y="132" width="8" height="10" rx="1" fill="#2563c9" />
+      </g>
+    ),
+    detalles: () => <Zapatos color="#8b5a2b" suela={R.amarillo} />,
+  },
+  medicina: {
+    tocado: () => (
+      <g>
+        <path d="M42 70 Q100 50 158 70" fill="none" stroke={R.gris} strokeWidth="6" strokeLinecap="round" />
+        <circle cx="100" cy="50" r="14" fill="#e8eef7" {...C} />
+        <circle cx="100" cy="50" r="4" fill="var(--tinta)" />
+        <path d="M92 44 Q95 40 100 39" fill="none" stroke={R.blanco} strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+    ),
+    silueta: () => <circle cx="100" cy="50" r="18" />,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill={R.blanco} />
+        <path d="M88 124 L100 152 L112 124 Z" fill="#7cc4f0" />
+        <path d="M88 124 L100 152 L100 182 M112 124 L100 152" stroke={R.grisClaro} strokeWidth="2.5" fill="none" />
+        <rect x="116" y="158" width="14" height="12" rx="2" fill="none" stroke={R.grisClaro} strokeWidth="2" />
+        <path d="M120 152 V162" stroke={R.azul} strokeWidth="3" strokeLinecap="round" />
+      </g>
+    ),
+    detalles: () => (
+      <g>
+        {/* estetoscopio */}
+        <path d="M74 134 Q70 156 86 162 Q96 164 100 160 M126 134 Q130 154 114 160 Q104 163 100 160 V168" fill="none" stroke="#3a4a6b" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="100" cy="171" r="5.5" fill={R.grisClaro} {...C} strokeWidth="2" />
+        <Zapatos color={R.blanco} suela={R.grisClaro} />
+      </g>
+    ),
+  },
+
+  // ---------- Homenaje a Homero Gómez González, defensor del bosque de la mariposa monarca (Michoacán) ----------
+  'guardian-monarca': {
+    tocado: () => (
+      <g>
+        <g {...C}>
+          <ellipse cx="100" cy="58" rx="76" ry="12" fill="#c9945a" />
+          <path d="M68 58 Q66 22 84 20 Q100 28 116 20 Q134 22 132 58 Z" fill="#c9945a" />
+          <rect x="67" y="46" width="66" height="9" fill="#5b3a1e" strokeWidth="2" />
+        </g>
+        <path d="M36 62 Q100 72 164 62" fill="none" stroke="#a87440" strokeWidth="2" />
+        <MiniMonarca x={118} y={36} s={1.1} giro={14} />
+        <MiniMonarca x={46} y={52} s={0.8} giro={-20} />
+      </g>
+    ),
+    silueta: (cabeza) => (
+      <>
+        <ellipse cx="100" cy="58" rx="80" ry="15" /><path d="M64 58 Q62 16 84 15 Q100 22 116 15 Q138 16 136 58 Z" />
+        {!cabeza && <><path d="M66 138 Q34 98 12 120 Q4 150 62 156 Q22 158 24 186 Q42 198 72 170 Z" /><path d="M134 138 Q166 98 188 120 Q196 150 138 156 Q178 158 176 186 Q158 198 128 170 Z" /></>}
+      </>
+    ),
+    herramienta: () => <g><AlaMonarca /><AlaMonarca espejo /></g>,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill={R.manta} />
+        <rect x="60" y="124" width="28" height="58" fill="#2e6b3f" /><rect x="112" y="124" width="28" height="58" fill="#2e6b3f" />
+        {[140, 154, 168].map((y) => <circle key={y} cx="100" cy={y} r="2.2" fill={R.cafe} />)}
+      </g>
+    ),
+    detalles: () => <g><MiniMonarca x={76} y={146} s={0.75} giro={-10} /><Zapatos color="#6b4226" /></g>,
+  },
+  // ---------- Atuendos de matemáticos (sticker de cada nivel; ver contenido/matematicos.js) ----------
+  'mate-pitagoras': {
+    tocado: () => <Laurel />,
+    silueta: () => <path d="M40 84 Q100 22 160 84 L150 88 Q100 40 50 88 Z" />,
+    ropa: () => <Toga color={R.blanco} banda="#3a86ff" />,
+  },
+  'mate-arquimedes': {
+    tocado: () => <Laurel color="#d4a017" />,
+    silueta: () => <path d="M40 84 Q100 22 160 84 L150 88 Q100 40 50 88 Z" />,
+    herramienta: () => (
+      <g {...C} strokeWidth="3">
+        <path d="M166 120 L154 176 M166 120 L178 176" fill="none" stroke="#8d8aa3" />
+        <circle cx="166" cy="120" r="5" fill="#d4a017" strokeWidth="2" />
+      </g>
+    ),
+    ropa: () => <Toga color="#e07a5f" banda="#f4d35e" />,
+  },
+  'mate-hipatia': {
+    tocado: () => (
+      <g {...C}>
+        <path d="M44 84 Q44 40 100 38 Q156 40 156 84 Q140 62 100 60 Q60 62 44 84 Z" fill="#3a2a1f" />
+        <circle cx="100" cy="30" r="14" fill="#3a2a1f" />
+        <path d="M48 70 Q100 48 152 70" fill="none" stroke="#d4a017" strokeWidth="4" />
+      </g>
+    ),
+    silueta: () => <><path d="M40 86 Q40 34 100 32 Q160 34 160 86 Z" /><circle cx="100" cy="30" r="18" /></>,
+    herramienta: () => (
+      <g {...C} strokeWidth="2">
+        <circle cx="166" cy="150" r="14" fill="#d4a017" />
+        <circle cx="166" cy="150" r="8" fill="none" />
+        <path d="M156 140 L176 160" />
+      </g>
+    ),
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#7b5cd6" />
+        <rect x="60" y="174" width="80" height="8" fill="#d4a017" />
+      </g>
+    ),
+  },
+  'mate-aljuarismi': {
+    tocado: () => (
+      <g {...C}>
+        <path d="M46 72 Q46 26 100 24 Q154 26 154 72 Q100 58 46 72 Z" fill={R.blanco} />
+        <path d="M50 60 Q100 44 150 60 M54 46 Q100 32 146 46" fill="none" stroke={R.grisClaro} strokeWidth="2" />
+        <circle cx="100" cy="56" r="5" fill="#2e9e44" />
+      </g>
+    ),
+    silueta: () => <path d="M42 76 Q42 20 100 18 Q158 20 158 76 Z" />,
+    herramienta: () => (
+      <g {...C} strokeWidth="2">
+        <rect x="152" y="134" width="26" height="34" rx="3" fill="#f3e3c3" />
+        <path d="M158 146 H172 M158 154 H172 M158 162 H168" stroke="#8b5a2b" strokeWidth="1.5" />
+      </g>
+    ),
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#2e9e44" />
+        <path d="M100 124 V182" stroke="#d4a017" strokeWidth="5" />
+      </g>
+    ),
+  },
+  'mate-fibonacci': {
+    tocado: () => (
+      <g {...C}>
+        <path d="M44 70 Q46 30 100 28 Q160 28 164 58 Q150 70 100 66 Q60 66 44 70 Z" fill="#c0392b" />
+        <path d="M150 54 Q172 62 170 84" fill="none" stroke="#c0392b" strokeWidth="6" />
+      </g>
+    ),
+    silueta: () => <path d="M40 74 Q42 24 100 22 Q166 22 170 60 L176 90 L160 88 Q150 74 100 70 Q56 70 40 74 Z" />,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#8b4a2b" />
+        <path d="M100 166 m0 0 a3 3 0 0 1 3 3 a6 6 0 0 1 -6 6 a9 9 0 0 1 -9 -9 a12 12 0 0 1 12 -12" fill="none" stroke="#f4d35e" strokeWidth="2.5" />
+      </g>
+    ),
+  },
+  'mate-gauss': {
+    tocado: () => <path d="M68 52 Q70 30 100 28 Q130 30 132 52 Q100 44 68 52 Z" fill="#1f1b2e" {...C} />,
+    silueta: () => <path d="M64 56 Q66 24 100 22 Q134 24 136 56 Z" />,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#2b2738" />
+        <path d="M86 152 L100 164 L114 152 L100 182 Z" fill={R.blanco} />
+      </g>
+    ),
+    detalles: () => <path d="M90 152 Q100 160 110 152 L106 160 Q100 164 94 160 Z" fill={R.blanco} {...C} strokeWidth="1.5" />,
+  },
+  'mate-lovelace': {
+    tocado: () => (
+      <g {...C}>
+        <path d="M42 90 Q40 38 100 36 Q160 38 158 90 Q150 66 100 62 Q50 66 42 90 Z" fill="#3a2a1f" />
+        <circle cx="40" cy="96" r="12" fill="#3a2a1f" /><circle cx="160" cy="96" r="12" fill="#3a2a1f" />
+        <path d="M100 38 V60" stroke="#5a4535" strokeWidth="2" />
+      </g>
+    ),
+    silueta: () => <><path d="M38 92 Q36 32 100 30 Q164 32 162 92 Z" /><circle cx="40" cy="96" r="16" /><circle cx="160" cy="96" r="16" /></>,
+    ropa: () => <rect x="60" y="124" width="80" height="58" fill="#24427a" />,
+    detalles: () => <Cuello />,
+  },
+  'mate-noether': {
+    tocado: () => <g><CabelloCorto color="#4a3a2a" /><Lentes tinte="rgba(255,255,255,.25)" /></g>,
+    silueta: () => <path d="M36 88 Q36 32 100 30 Q164 32 164 88 Z" />,
+    ropa: () => <rect x="60" y="124" width="80" height="58" fill="#3a3550" />,
+    detalles: () => <Cuello />,
+  },
+  'mate-ramanujan': {
+    tocado: () => <CabelloCorto color="#1f1b2e" />,
+    silueta: () => <path d="M36 88 Q36 32 100 30 Q164 32 164 88 Z" />,
+    herramienta: () => (
+      <g {...C} strokeWidth="2">
+        <rect x="152" y="132" width="26" height="34" rx="2" fill="#f5e9c9" />
+        <path d="M157 142 H173 M157 150 H173 M157 158 H169" stroke="#3a86ff" strokeWidth="1.5" />
+      </g>
+    ),
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#5b5368" />
+        <path d="M88 152 L100 182 L112 152 Z" fill={R.blanco} />
+        <path d="M100 156 L96 172 L100 180 L104 172 Z" fill="#c0392b" />
+      </g>
+    ),
+  },
+  'mate-johnson': {
+    tocado: () => (
+      <g>
+        <CabelloCorto color="#3a2a1f" />
+        <g {...C}>
+          <path d="M62 92 Q78 84 94 92 Q92 108 78 110 Q62 108 62 92 Z M106 92 Q122 84 138 92 Q138 108 122 110 Q108 108 106 92 Z" fill="rgba(255,255,255,.25)" />
+          <path d="M94 94 Q100 90 106 94" fill="none" />
+        </g>
+      </g>
+    ),
+    silueta: () => <path d="M36 88 Q36 32 100 30 Q164 32 164 88 Z" />,
+    herramienta: () => <path d="M158 134 L172 170" stroke="#f5b700" strokeWidth="6" strokeLinecap="round" />,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill="#ff8fab" />
+        <path d="M100 150 V182" stroke="#d0607e" strokeWidth="2.5" />
+        {[160, 172].map((y) => <circle key={y} cx="106" cy={y} r="2.2" fill={R.blanco} />)}
+      </g>
+    ),
+  },
+  'mate-salicrup': {
+    tocado: () => <CabelloCorto color="#2b2018" />,
+    silueta: () => <path d="M36 88 Q36 32 100 30 Q164 32 164 88 Z" />,
+    herramienta: () => (
+      <g {...C} strokeWidth="2">
+        <circle cx="166" cy="152" r="14" fill="#e0a526" />
+        <circle cx="166" cy="152" r="5" fill="var(--tinta)" />
+        <path d="M156 146 Q166 138 176 146" fill="none" stroke="#ff8fab" strokeWidth="5" />
+      </g>
+    ),
+    ropa: () => <rect x="60" y="124" width="80" height="58" fill="#1fb5a8" />,
+    detalles: () => <Cuello color="#f4fbf8" />,
+  },
+  'mate-mirzakhani': {
+    tocado: () => (
+      <g {...C}>
+        <path d="M40 88 Q38 36 100 34 Q162 36 160 88 Q150 62 100 60 Q50 62 40 88 Z" fill="#6b4226" />
+        {[54, 74, 100, 126, 146].map((x, i) => <circle key={x} cx={x} cy={i % 2 ? 44 : 52} r="9" fill="#6b4226" strokeWidth="1.5" />)}
+      </g>
+    ),
+    silueta: () => <path d="M34 90 Q32 28 100 26 Q168 28 166 90 Z" />,
+    herramienta: () => (
+      <g {...C} strokeWidth="2">
+        <rect x="150" y="128" width="32" height="40" rx="2" fill={R.blanco} />
+        <path d="M156 150 Q166 136 176 150 Q166 164 156 150 Z" fill="none" stroke="#3a86ff" />
+      </g>
+    ),
+    ropa: () => <rect x="60" y="124" width="80" height="58" fill="#f37021" />,
   },
 };

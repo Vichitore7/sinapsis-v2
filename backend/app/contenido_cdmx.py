@@ -22,7 +22,7 @@ CONCRETO, PICTORICO, ABSTRACTO = "concreto", "pictórico", "abstracto"
 # ---------- Pistas reutilizables (nunca dicen la respuesta) ----------
 
 def _p_pictograma(valor):
-    return [f"Busca la fila que te preguntan.",
+    return ["Busca la fila que te preguntan.",
             f"Cada dibujo vale {valor}. Cuenta de {valor} en {valor}.",
             f"Cuenta los dibujos de esa fila y di: {valor}, {valor * 2}, {valor * 3}…"]
 
@@ -63,13 +63,13 @@ _P_BLOQUES = ["Cada placa grande vale 100, cada barra vale 10 y cada cubito vale
 
 
 def _p_grupos(a, b):
-    return [f"¿Cuántas bolsitas hay y cuántos dulces tiene cada una?",
+    return ["¿Cuántas bolsitas hay y cuántos dulces tiene cada una?",
             f"Suma los dulces de cada bolsita: {' + '.join([str(b)] * a)}.",
             f"Eso es lo mismo que {a} × {b}: {a} grupos de {b}."]
 
 
 def _p_reparto(a, b):
-    return [f"¿Cuántos hay y entre cuántos se reparten?",
+    return ["¿Cuántos hay y entre cuántos se reparten?",
             "Reparte uno a cada quien, luego otro, hasta que se acaben.",
             f"¿Qué número por {b} da {a}?"]
 

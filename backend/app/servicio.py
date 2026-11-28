@@ -9,7 +9,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from . import aprendizaje, juego
+from . import aprendizaje, diagnostico, juego
 from .contenido import MUNDOS_TEMATICOS, STICKERS, TRAJES, UNIDADES, sortear_trajes_subcultura
 from .modelos import Diagnostico, Ejercicio, EstadoJuego, ExamenMundo, Intento, Leccion, Mascota, Progreso, Unidad, Usuario
 
@@ -104,10 +104,14 @@ def estado_mapa(db: Session, est: EstadoJuego, completados: dict) -> dict:
     """Para cada lección: abierta, retos con estado (completado/actual/bloqueado) y cofre."""
     salida = {}
     anterior_terminada = True
+    orden = [l.id for _, l in lecciones_en_orden(db) if l is not None]
+    # El diagnóstico puede abrir de una vez hasta su mundo de inicio (y los anteriores, para repasar).
+    inicial = est.leccion_inicial
+    abiertas_por_diagnostico = set(orden[: orden.index(inicial) + 1]) if inicial in orden else set()
     for u, l in lecciones_en_orden(db):
         if l is None:
             continue
-        abierta = anterior_terminada and not u.proximamente
+        abierta = (anterior_terminada or l.id in abiertas_por_diagnostico) and not u.proximamente
         actual_asignado = False
         nodos = {}
         for e in l.ejercicios:
@@ -145,6 +149,7 @@ def resumen(db: Session, alumno: Usuario) -> dict:
         "ultima_actividad": est.ultima_actividad.isoformat() if est.ultima_actividad else None,
         "completados": {k: {"estrellas": p.estrellas, "con_ayuda": p.con_ayuda, "fecha": p.fecha.isoformat()} for k, p in completados.items()},
         "lecciones_terminadas": list(est.lecciones_terminadas),
+        "leccion_inicial": est.leccion_inicial,
         "stickers": list(est.stickers),
         "ejemplos_vistos": list(est.ejemplos_vistos),
         "stats": dict(est.stats),
@@ -292,9 +297,9 @@ def cuidar(db: Session, alumno: Usuario, accion: str) -> dict:
         raise HTTPException(409, f"Espera {restante} segundos para repetir este cuidado.")
     if accion == "descansar":
         # La cama debe estar colocada en la habitación persistida.
-        from .rutas.habitacion import inicializar
+        from .rutas.habitacion import hay_cama, inicializar
         h = inicializar(db, alumno)
-        if not any(o["stickerId"] == "cama" for o in h.objetos):
+        if not hay_cama(h.objetos):
             raise HTTPException(409, "Coloca y guarda la cama antes de dormir.")
         m.dormido = True
     else:
@@ -311,6 +316,42 @@ def cuidar(db: Session, alumno: Usuario, accion: str) -> dict:
     m.cuidados_hasta = plazos
     db.commit()
     return resumen(db, alumno)
+
+
+def ubicar_por_diagnostico(db: Session, alumno: Usuario, grado: str | None, aciertos: int, total: int) -> dict | None:
+    """Pone al alumno en el mundo que le toca según su diagnóstico. Solo abre mundos: si ya tenía abierto
+    uno más adelante (por jugar o por un diagnóstico anterior), se queda donde iba. Regresa el mundo elegido."""
+    est, m = estado_de(db, alumno)
+    orden = [l for _, l in lecciones_en_orden(db) if l is not None]
+    ids = [l.id for l in orden]
+    elegido = diagnostico.mundo_inicial(grado, aciertos, total)
+    if elegido not in ids:
+        return None
+    trajes = []
+    if est.leccion_inicial not in ids or ids.index(elegido) > ids.index(est.leccion_inicial):
+        est.leccion_inicial = elegido
+        # El traje de ese mundo (los de trajinero ya los tiene de bienvenida). Los de los mundos que se saltó
+        # no: esos se ganan jugando sus exámenes.
+        trajes = [t for t in trajes_de_entrada(elegido, ids, list(m.trajes or [])) if t not in (m.trajes or [])]
+        m.trajes = [*(m.trajes or []), *trajes]
+    # Se muestra donde de verdad queda: si repite el examen y le va peor, sigue en el mundo que ya tenía.
+    donde = est.leccion_inicial
+    nivel = diagnostico.nivel_resultado(aciertos, total)
+    l = orden[ids.index(donde)]
+    numero = next(i for i, mu in enumerate(mundos_publicos(db), start=1) if mu["id"] == donde)
+    return {"leccion_id": l.id, "nombre": l.nombre, "numero": numero, "nivel": nivel,
+            "motivo": diagnostico.motivo(grado, donde, nivel) if donde == elegido
+            else "Ya tenías abierto este mundo, así que sigues aquí. Los de antes siguen abiertos para repasar.",
+            "trajes": [{"id": t, "nombre": TRAJES.get(t, t)} for t in trajes]}
+
+
+def trajes_de_entrada(leccion_id: str, ids: list[str], ya_tiene: list[str]) -> list[str]:
+    """Los trajes que abren un mundo: el premio del examen del mundo anterior (el Canal no tiene anterior)."""
+    i = ids.index(leccion_id)
+    if i == 0 or ids[i - 1] not in MUNDOS_TEMATICOS:
+        return []
+    fijo = getattr(MUNDOS_TEMATICOS[ids[i - 1]], "PREMIO_TRAJES", None)
+    return list(fijo) if fijo else sortear_trajes_subcultura(ya_tiene)
 
 
 def vestir(db: Session, alumno: Usuario, traje: str | None) -> dict:
@@ -448,8 +489,12 @@ def terminar_examen(db: Session, alumno: Usuario, leccion_id: str) -> dict:
         ex.aciertos = sum(1 for v in ex.detalle.values() if v["estado"] in LOGRADAS)
         # Premio fijo del mundo (p. ej. los atuendos de la FES Aragón) o, si no tiene, 2 trajes de subculturas al azar.
         fijo = getattr(MUNDOS_TEMATICOS.get(leccion_id), "PREMIO_TRAJES", None)
-        ex.premio = [t for t in fijo if t not in (m.trajes or [])] if fijo else sortear_trajes_subcultura(list(m.trajes or []))
-        m.trajes = [*(m.trajes or []), *ex.premio]
+        # Si el diagnóstico ya le dio ese premio fijo, se le muestra igual (sin repetirlo) y el mundo cuenta como superado.
+        ex.premio = list(fijo) if fijo else sortear_trajes_subcultura(list(m.trajes or []))
+        nuevos = [t for t in ex.premio if t not in (m.trajes or [])]
+        m.trajes = [*(m.trajes or []), *nuevos]
+        if not nuevos and leccion_id not in est.lecciones_terminadas:
+            est.lecciones_terminadas = [*est.lecciones_terminadas, leccion_id]
         est.estrellas += juego.VALORES["estrellas_cofre"]
         est.xp += juego.VALORES["estrellas_cofre"]
         sticker = db.get(Leccion, leccion_id).sticker

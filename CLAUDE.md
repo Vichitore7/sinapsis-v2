@@ -26,11 +26,11 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
 - **Frontend:** React 18 + Vite, en `frontend/`.
   - Router por hash (`ruta.js`) y estado en un context (`estado/store.jsx`, `useJuego`).
   - Estilos: `styles/app.css` + `styles/stitch.css` (rediseño Stitch, naranja pastel, tokens `--st-*`).
-  - `npm run dev` arranca en :5173 y manda `/api` al backend por el proxy de Vite. Pruebas: `npm test` (41).
+  - `npm run dev` arranca en :5173 y manda `/api` al backend por el proxy de Vite. Pruebas: `npm test` (42).
 - **Backend:** FastAPI + SQLAlchemy + SQLite, con `uv`, en `backend/`.
   - `uv run uvicorn app.main:app --port 8000 --reload`
   - Datos de prueba: `uv run python -m app.semilla --demo`
-  - Pruebas: `uv run pytest` (244). Si falla todo, revisa que no esté exportada una `DATABASE_URL` vieja.
+  - Pruebas: `uv run pytest` (279). Si falla todo, revisa que no esté exportada una `DATABASE_URL` vieja.
 - **Seguridad:**
   - Contraseñas con argon2, sesión con JWT en cookie httpOnly y freno a intentos repetidos.
   - Código de recuperación guardado con HMAC.
@@ -46,6 +46,7 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
   - **Mi Aula:** clases tipo Classroom, con mi avance y el promedio del grupo.
   - **Perfil:** logros, medallas, stickers, diplomas y personalizar.
   - **Examen diagnóstico:** arranca solo la primera vez que entra el alumno. **Según el grado** (de Samuel, 25 nov): el grado que elige al crear su cuenta se guarda en el servidor (`usuarios.grado`) y hay un examen de 8 preguntas por grado (P1 a S3) en `diagnostico.py`; las cuentas sin grado siguen con el examen general.
+    - **Mundo de inicio (28 nov):** al terminar, `diagnostico.mundo_inicial` (tabla `INICIO`: domina 6–8 → mundo de su grado; repasa 3–5 → el de lo que le falta; le cuesta 0–2 → uno antes) lo pone en ese mundo (`estado_juego.leccion_inicial`; ese y los anteriores quedan abiertos, nunca se cierra uno) y le da los trajes que abren ese mundo (`servicio.trajes_de_entrada`); los de los mundos saltados se ganan jugando. El Mapa baja solo a ese mundo (`IR_A_MUNDO` en `sessionStorage`). Los cortes son borrador: falta revisión docente.
   - **Mascota → Habitación** (de Adrian, 25 nov): acuario con stickers (día y noche), tienda y escenario (`frontend/src/habitacion/`, `pantallas/Habitacion.jsx`, `rutas/habitacion.py`). Los cuidados no cuestan estrellas; hay un tiempo de espera entre cuidados (`mascotas.cuidados_hasta`) y para dormir hay que poner la cama.
 - **Profesor:** Modo Aula, Diagnóstico y Perfil.
   - **Actividades del aula (25 nov):** `app/actividades.py` + `rutas/actividades.py` (pruebas en `tests/test_actividades.py`); frontend en `componentes/ActividadesProfe.jsx` (Modo Aula), `componentes/Actividades.jsx` (Mi Aula) y `componentes/ComprensionProfe.jsx` (Diagnóstico). Separadas del Mapa: el Aula y el Escáner son para estudiar.
@@ -61,6 +62,11 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
     - El profesor ve quién entregó y cada respuesta en palabras ("Pregunta 1: 6 × 7: primero contestó 13 (sumó en lugar de multiplicar); lo corrigió con ayuda de Mix").
     - **El profesor solo ve lo de sus clases y tareas, nada del Mapa** (25 nov): Diagnóstico ya no muestra progreso de la selva, retos, estrellas, racha ni exámenes de los mundos; el panel por alumno usa `resumen_alumno` (tareas entregadas, ejercicios a la primera / con ayuda / sin corregir, errores) y el CSV también. El endpoint viejo `/aulas/{id}/panel` sigue en el backend, pero la pantalla ya no lo usa.
     - **Diagnóstico:** el "Examen diagnóstico de entrada" se quitó de la pantalla del profesor (el alumno lo sigue haciendo); en su lugar, una **gráfica por tema** (dificultad / comprende / domina, rampa azul ordinal validada para daltonismo) con filtros por categoría y por alumno (apodo). "Tutor sugiere" usa lo de las actividades: qué domina, qué no termina de comprender, qué no entendió, el error que repite y qué le ha funcionado (los dibujos de Mix que ayudaron). La categoría la decide el código, nunca el modelo; solo conteos y etiquetas, nunca el texto del chat.
+    - **Panel "Avance" dentro de cada aula** (de Samuel, 28 nov): pestaña por defecto del detalle del aula (`#/aulas/<id>`), en `componentes/AvanceAula.jsx` (pruebas en `AvanceAula.test.jsx` y `logica/avance.test.js`). Una sola llamada: `GET /api/aulas/{id}/avance` (`actividades.avance_aula`, pruebas en `tests/test_avance.py`). Solo tareas del aula, alumnos en orden alfabético y privado.
+      - **Semáforo (decisión):** en la tabla alumnos × módulos y en sus barras se usa **blanco = nuevo, rojo = necesita refuerzo (`dificultad`), amarillo = aprendiendo (`comprende`), verde = dominado (`domina`)**, en lugar de la rampa azul. Cada color lleva una marca (–, ! , ~, ✓) para no depender solo del color. Colores en `styles/avance.css`; mapeo en `logica/avance.js`. La gráfica de Diagnóstico sigue con la rampa azul (ambas usan `BarrasApiladas` de `ComprensionProfe.jsx`).
+      - **Necesitan atención:** umbrales como constantes en `app/actividades.py` (`REPITE_ERROR_MIN`, `AYUDA_PROPORCION`, `AYUDA_MIN_RESUELTOS`, `DIAS_SIN_ACTIVIDAD`). Los días sin actividad salen de `avances_actividad.actualizado` (o de `aula_alumnos.unido` si nunca empezó).
+      - **Asignar refuerzo:** agrupa por error frecuente y por módulo en rojo; abre `NuevaActividad` prellenada con problemas del banco. Columna nueva `actividades.alumno_ids` (JSON; `NULL` = todo el grupo, migración en `COLUMNAS_NUEVAS`); `actividades.es_para()` filtra lo que ve y puede escanear cada alumno.
+      - `semilla.py --demo` crea 3 tareas con resultados distintos por módulo para Luna, Sol y Teo (solo si el aula no tiene tareas).
   - **Modo Aula:** grupos con varios módulos. Los alumnos entran solo con el código o con aprobación del profe.
   - **Diagnóstico:** resultados por habilidad y por alumno, con exportación a CSV.
 - **Contenido jugable:**
@@ -68,8 +74,10 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
   - Mundo 2 **"El Centro de los Números"** (2.º de primaria, Centro de la CDMX, de Gera): 12 niveles de 3 ejercicios en `contenido_cdmx.py` y `componentes/CDMX.jsx`. Cada nivel es un transporte de la tarjeta de movilidad integrada, con 3 cacomixtles, y lleva `faseCPA` (niveles 1–4 concreto, 5–8 pictórico, 9–12 abstracto).
   - Mundo 3 **"La FES de los Números"** (3.º de primaria, FES Aragón, de Gera): 12 niveles de 3 ejercicios en `contenido_fes.py` y `componentes/FES.jsx`. Cada nivel es un lugar del campus, con 3 tlacuaches, y lleva `faseCPA`. El mapa tiene título propio (`Titulo` en el tema), andador y decoración del campus (torres, auditorio, mascota, hombre de morado…). Al terminar: constancia, sticker del peluche de la mascota y 2 trajes para el frío (`nevado-gorro`, `nevado-orejeras`), porque el siguiente mundo será el Nevado de Toluca. Respuestas de opción de hasta 60 caracteres (`esquemas.py`).
   - Mundo 4 **"El Nevado de los Números"** (4.º de primaria, Nevado de Toluca, de Gera): 12 niveles de 3 ejercicios en `contenido_nevado.py` y `componentes/Nevado.jsx`. Cada nivel es una parada de la subida (entrada, albergue, bosque, lagunas, cráter, cumbre…), con 3 teporingos, y lleva `faseCPA`. Mapa nevado (de noche, con copos) con sendero de tierra y título propio. Las respuestas con decimales, fracciones o cociente y residuo van como opción (el campo numérico solo lee enteros). Al terminar: constancia de alpinista, sticker de la bolita de nieve (`esfera`) y 2 trajes de baño (`tolantongo-short`, `tolantongo-completo`), porque el siguiente mundo será las Grutas de Tolantongo.
-  - Los mundos temáticos (Canal, Centro, FES y Nevado) se registran en `MUNDOS_TEMATICOS` (`contenido.py`) y en `componentes/Temas.jsx`. Terminan con **examen general**: certificado + 2 trajes de subculturas al azar (de estilos y subculturas distintos); ponerse uno abre el mundo siguiente. El profesor ve el reporte del examen en Diagnóstico.
-  - Módulo `multiplicacion`: mundo m2 "El mercado" (Mundo 5, 4 retos; se abre con un traje de Tolantongo). **La tiendita (m1) se quitó**: `cargar_contenido` borra de la base los mundos que ya no están en el contenido.
+  - Mundo 5 **"Las Grutas de los Números"** (5.º de primaria, Hidalgo: de Pachuca a las Grutas de Tolantongo, de Gera, 28 nov): 12 niveles de 3 ejercicios en `contenido_tolantongo.py` (`LECCION_ID="t5"`, `TEMA="tolantongo"`) y `componentes/Tolantongo.jsx`. Cada nivel es una **parada del Tuzobús** (terminal con el Reloj de Pachuca, barranca, pozas, río, cascada, puesto de pastes, tienda, puente colgante, palapas, tirolesa, túnel y gruta), con 3 **tuzas**, y lleva `faseCPA`. Mapa de agua turquesa con la carretera del Tuzobús y vapor termal. Dibujos nuevos: tabla de valor posicional de 6 cifras (`cifras`), plano/croquis (`plano`, con `lado: "izq"` para que no se encimen los nombres), `circulo`, `figura_area` (base y altura), `porcentaje`, `equivalencia` y `dados`. Adelantos de 6.º que pidió el equipo: puntos (x, y) y la media. Al terminar: constancia de explorador de grutas, sticker de la postal (`postal`) y 2 trajes de Yucatán (`maya-guayabera`, `maya-hipil`), porque el siguiente mundo será la zona maya.
+  - **Datos curiosos de matemáticos (28 nov, de Gera):** al terminar un nivel (sus 3 ejercicios) de cualquier mundo temático se abre una ventana con un matemático o matemática y su dato curioso; al darle «Continuar», Mix le regala el sticker de Mix vestido como esa persona (solo la primera vez; en repasos o si ya lo tenía, solo el dato) (`contenido/matematicos.js`, `componentes/DatoMatematico.jsx`, atuendos `mate-*` en `TrajesSubculturas.jsx`). El nivel N de cualquier mundo trae siempre a la misma persona (1 Pitágoras, 2 Arquímedes, 3 Hipatia, 4 Al-Juarismi, 5 Fibonacci, 6 Gauss, 7 Ada Lovelace, 8 Emmy Noether, 9 Ramanujan, 10 Katherine Johnson, 11 Graciela Salicrup, 12 Maryam Mirzakhani) y cada mundo cuenta su propio dato (5 por persona). Todo se calcula en el frontend con el avance (`completados`): no hay tabla nueva y los atuendos no se pueden poner (son solo stickers). El álbum está en Perfil → Stickers.
+  - Los mundos temáticos (Canal, Centro, FES, Nevado y Tolantongo) se registran en `MUNDOS_TEMATICOS` (`contenido.py`) y en `componentes/Temas.jsx`. Terminan con **examen general**: certificado + 2 trajes de subculturas al azar (de estilos y subculturas distintos); ponerse uno abre el mundo siguiente. El profesor ve el reporte del examen en Diagnóstico.
+  - Módulo `multiplicacion`: mundo m2 "El mercado" (Mundo 6, 4 retos; se abre con un traje de Yucatán). **La tiendita (m1) se quitó**: `cargar_contenido` borra de la base los mundos que ya no están en el contenido.
   - La división (`÷`) solo está en los ejercicios (`OPERACIONES_EJERCICIOS` en `juego.py`); el tutor de IA sigue con `OPERACIONES` (sin división).
   - El resto dice "próximamente": división, fracciones, suma-resta, valor-posicional, decimales, geometría y medición.
 - **Sin vidas:** la barra de arriba ya no muestra corazones (parecían vidas). El bienestar de Mix vive en la Mochila.
@@ -83,7 +91,7 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
 - **Ramas:** `main`, `dev`, `victor`, `gera`, `katia`, `samuel` y `zulu`.
   - Hasta `f2d0fc6` todas estaban iguales.
   - **Desde ahora solo se sube a `victor` y a `dev`, de preferencia con Pull Request.** Si se empuja a la rama de otra persona se le puede pisar el trabajo.
-  - **Ojo al subir:** el PR #8 de Adrian traía una copia completa del proyecto dentro de una carpeta `sinapsis-v2/` (por eso la app no la usaba); se integró en las carpetas correctas en el #9. Sube siempre desde la carpeta del repo, nunca una copia dentro de ella. `zulu` todavía tiene esa copia vieja.
+  - **Ojo al subir:** el PR #8 de Adrian traía una copia completa del proyecto dentro de una carpeta `sinapsis-v2/` (por eso la app no la usaba); se integró en las carpetas correctas en el #9. Sube siempre desde la carpeta del repo, nunca una copia dentro de ella. `zulu` se dejó igual a `dev` el 28 nov (Adrian volvió a subir la copia vieja; que trabaje desde un clon nuevo).
   - Antes de subir: `git pull origin dev`.
 - Hacer commit o push solo cuando quien está trabajando lo pida.
 
@@ -112,7 +120,7 @@ La app está publicada en **https://mix-sinapsis.foundathyon.dev** (Foundathyon,
 - A Claude solo le llegan la operación y el chat: ni apodo ni id.
 - Frontend: `api.tutor()` en `api.js`; `Escaner.jsx` contesta con reglas si no hay conexión.
 
-**Lectura de la foto (24 nov):** `app/lector.py` + `POST /api/escaner/leer` (`rutas/escaner.py`, pruebas en `tests/test_lector.py`).
+**Lectura de la foto (24 nov; revisada 28 nov):** el 28 nov Haiku, Sonnet 5 y Sonnet 5.5 leyeron 13/13 fotos de prueba (columna, casita, fracciones, borrosa); `LECTOR_ESFUERZO` configurable; `imagen.js` pinta fondo blanco (un PNG transparente salía negro). `app/lector.py` + `POST /api/escaner/leer` (`rutas/escaner.py`, pruebas en `tests/test_lector.py`).
 - Recibe `{ foto: dataURL }` y regresa `{ lectura: { a, op, b, c | null, dudoso } | null, origen }`. Claude **transcribe sin corregir** (aunque el resultado esté mal); `c` es null si el alumno no escribió resultado.
 - La foto solo vive en memoria durante la petición: no se guarda ni se registra. Cuenta para el límite del alumno.
 - Modelo: `LECTOR_MODELO` (por defecto el mismo que `TUTOR_MODELO`, Haiku). Si en fotos reales lee mal, probar `claude-sonnet-5-5` solo aquí.
@@ -171,11 +179,10 @@ La app está publicada en **https://mix-sinapsis.foundathyon.dev** (Foundathyon,
 Prioridades para la entrega:
 1. **IA real:** el tutor y la lectura de la foto ya usan Claude; falta probar con fotos reales y comparar Haiku contra Sonnet.
 2. **Contenido:** cerrar un grado completo (3.º de primaria: multiplicación + división + fracciones, unos 12 retos por mundo). El Mundo 3 (FES, 3.º) ya está; el **diagnóstico según el grado** ya está (Samuel, 25 nov).
-3. **Publicarla:** ✓ ya está en Foundathyon (ver "Deploy"). Falta un GitHub Actions que corra las pruebas en cada push.
+3. **Publicarla:** ✓ ya está en Foundathyon (ver "Deploy"). ✓ `.github/workflows/pruebas.yml` corre pytest, Vitest y el build en cada push y PR.
 4. **Presentación:** video de respaldo de la demo y pasar `dev` a `main`.
 
 Limpieza (baja prioridad):
-- `pantallas/ModoAula.jsx` ya no se usa.
 - `app.css` y `stitch.css` se pisan entre sí.
 - La app descarga las fuentes Baloo y Nunito aunque ya no se usan.
 - `docs/selva-matematica` es del diseño anterior.

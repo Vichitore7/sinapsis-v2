@@ -5,13 +5,17 @@ import { api } from '../api.js';
 import I from '../componentes/IconosUI.jsx';
 import ActividadesProfe from '../componentes/ActividadesProfe.jsx';
 
-export default function ActividadesAula() {
+// #/actividades/<id> abre esa aula (desde las tarjetas de Modo Aula); sin id, la primera.
+export default function ActividadesAula({ retoId }) {
   const [aulas, setAulas] = useState(null);
   const [selId, setSelId] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
-    api.aulas().then((r) => { setAulas(r.aulas); setSelId(r.aulas[0]?.id ?? null); }).catch((e) => setError(e.message));
-  }, []);
+    api.aulas().then((r) => {
+      setAulas(r.aulas);
+      setSelId(r.aulas.find((a) => String(a.id) === String(retoId))?.id ?? r.aulas[0]?.id ?? null);
+    }).catch((e) => setError(e.message));
+  }, [retoId]);
   if (error) return <div className="aviso-casi" role="alert">{error}</div>;
   if (!aulas) return <p className="cuerpo-md texto-suave">Cargando…</p>;
   const sel = aulas.find((a) => a.id === selId);

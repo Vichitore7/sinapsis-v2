@@ -167,6 +167,27 @@ def test_la_tarea_se_organiza_por_modulo(cliente, nuevo_cliente):
     assert all(p["modulo"] in {"suma-resta", "multiplicacion", "division", "fracciones"} for g in banco["grados"] for p in g["problemas"])
 
 
+def test_una_tarea_puede_juntar_varios_modulos(cliente, nuevo_cliente):
+    registrar(cliente, "profe", rol="profesor")
+    aula = cliente.post("/api/aulas", json={"nombre": "3.º C"}).json()
+    teo = nuevo_cliente()
+    registrar(teo, "teo")
+    teo.post("/api/aulas/unirse", json={"codigo": aula["codigo"]})
+    url = f"/api/aulas/{aula['id']}/actividades"
+    # Llegan en cualquier orden y repetidos: se guardan sin repetir y en el orden de los módulos.
+    ok = cliente.post(url, json={"titulo": "Repaso", "modulos": ["multiplicacion", "suma-resta", "multiplicacion"],
+                                 "problemas": [{"a": 12, "op": "+", "b": 5}, {"a": 6, "op": "×", "b": 7}]})
+    assert ok.status_code == 201
+    # Un ejercicio que no es de ninguno de los módulos elegidos no entra.
+    r = cliente.post(url, json={"titulo": "x", "modulos": ["suma-resta", "multiplicacion"], "problemas": [{"a": 12, "op": "÷", "b": 3}]})
+    assert r.status_code == 422 and "División" in r.json()["error"]
+    assert cliente.post(url, json={"titulo": "x", "modulos": ["suma-resta", "geometria"],
+                                   "problemas": [{"a": 1, "op": "+", "b": 2}]}).status_code == 422
+    for lista in (cliente.get(url).json()["actividades"], teo.get(url).json()["actividades"]):
+        assert lista[0]["modulos"] == ["suma-resta", "multiplicacion"]
+        assert lista[0]["modulo"] == "suma-resta" and lista[0]["modulo_nombre"] == "Suma y resta + Multiplicación"
+
+
 def test_el_panel_del_profe_resume_solo_las_tareas(cliente, nuevo_cliente):
     aula, act_id, (teo,) = _clase(cliente, nuevo_cliente)
     _escanear(teo, act_id, "p1", 6, "×", 7, 13)   # error: sumó
