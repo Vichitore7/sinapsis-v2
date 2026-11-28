@@ -25,6 +25,8 @@ docs/imagenes/
 │   │                                 Nevado de Toluca, también en versión -cabeza
 │   ├── kiko-tolantongo-short.png / kiko-tolantongo-completo.png   Premio del Mundo 4: trajes de baño, rumbo a las
 │   │                                 Grutas de Tolantongo, también en versión -cabeza
+│   ├── kiko-maya-guayabera.png / kiko-maya-hipil.png   Premio del Mundo 5: trajes típicos de Yucatán, rumbo a la
+│   │                                 zona maya, también en versión -cabeza
 │   └── svg/                          Los mismos dibujos en SVG (se agrandan sin perder calidad;
 │                                     se editan en Figma o Illustrator)
 └── canal/                    Mundo 1 "El Canal de los Números" como stickers (borde blanco, 512 px)
@@ -64,6 +66,16 @@ docs/imagenes/
     ├── volcan-<cosa>.png             Decoración del mapa: volcán, laguna, oyameles, cabaña, roca, teporingo,
     │                                 excursionistas, puesto, muñeco de nieve y letrero
     └── svg/
+└── tolantongo/               Mundo 5 "Las Grutas de los Números" como stickers (borde blanco, 512 px)
+    ├── postal-tolantongo.png         Sticker de premio: postal de las pozas de Tolantongo con una tuza
+    ├── tuza.png                      Los 3 premios de cada nivel
+    ├── titulo-grutas-de-tolantongo.png   Letrero "¡Bienvenido a las Grutas de Tolantongo!" del mapa
+    ├── parada-<parada>.png           Paradas del Tuzobús (los niveles, sin número): terminal (Reloj de Pachuca), barranca,
+    │                                 pozas, río, cascada, puesto de pastes, tienda, puente colgante, palapas, tirolesa,
+    │                                 túnel y gruta
+    ├── hidalgo-<cosa>.png            Decoración del mapa: cañón, pozas, órgano, maguey, puente, reloj, tuza, bañistas,
+    │                                 paste y letrero
+    └── svg/
 ```
 
 ## Reglas
@@ -85,6 +97,7 @@ npm run stickers -- canal   # solo el canal
 npm run stickers -- cdmx    # solo el Centro
 npm run stickers -- fes     # solo la FES
 npm run stickers -- nevado  # solo el Nevado
+npm run stickers -- tolantongo  # solo Tolantongo
 ```
 
-El script (`frontend/scripts/exportar-stickers.mjs`) sobrescribe los archivos de `stickers/`, `canal/`, `cdmx/` y `fes/` (y sus `svg/`). En la app, el borde blanco lo pone la clase `.sticker` de `app.css`; en los SVG exportados va dibujado dentro del archivo para que se vea igual fuera de la app. Para el PNG usa Edge o Chrome sin abrir ventanas; no hay que instalar nada.
+El script (`frontend/scripts/exportar-stickers.mjs`) sobrescribe los archivos de `stickers/`, `canal/`, `cdmx/`, `fes/`, `nevado/` y `tolantongo/` (y sus `svg/`). En la app, el borde blanco lo pone la clase `.sticker` de `app.css`; en los SVG exportados va dibujado dentro del archivo para que se vea igual fuera de la app. Para el PNG usa Edge o Chrome sin abrir ventanas; no hay que instalar nada.
