@@ -320,6 +320,27 @@ function Flor({ x, y, color }) {
   );
 }
 
+// ---------- Piezas de los trajes de Yucatán (premio del Mundo 5, rumbo a la zona maya) ----------
+
+function Alpargatas() {
+  return (
+    <g {...C} strokeWidth="2">
+      <ellipse cx="72" cy="180" rx="16" ry="6" fill="#e8d7b9" /><ellipse cx="128" cy="180" rx="16" ry="6" fill="#e8d7b9" />
+      <path d="M62 177 Q72 170 82 177 M118 177 Q128 170 138 177" fill="none" stroke="#8b5a2b" strokeWidth="3" />
+    </g>
+  );
+}
+
+function Bordado({ y, colores = [R.rosa, R.amarillo, R.verde, R.morado] }) {
+  return (
+    <g>
+      <rect x="60" y={y - 7} width="80" height="14" fill="#fff6e0" />
+      {[68, 82, 96, 110, 124].map((x, i) => <Flor key={x} x={x + 4} y={y} color={colores[i % colores.length]} />)}
+      {[62, 76, 90, 104, 118, 132].map((x) => <path key={x} d={`M${x} ${y + 5} q3 -4 6 0`} fill="none" stroke={R.verde} strokeWidth="1.5" />)}
+    </g>
+  );
+}
+
 // ---------- Piezas de los trajes de profesiones y del guardián de la monarca ----------
 
 const MONARCA = { naranja: '#f58a1f', vena: '#1f1b2e' };
@@ -832,6 +853,53 @@ export const SUBCULTURAS = {
         <Chanclas color="#7b5cd6" />
       </g>
     ),
+  },
+  // ---------- Rumbo a la zona maya, Yucatán (premio del Mundo 5): trajes típicos ----------
+  'maya-guayabera': {
+    tocado: () => (
+      <g {...C}>
+        <ellipse cx="100" cy="58" rx="70" ry="12" fill="#f3e3b3" />
+        <path d="M62 58 Q62 20 100 18 Q138 20 138 58 Z" fill="#f3e3b3" />
+        <path d="M64 50 Q100 42 136 50 L136 56 Q100 48 64 56 Z" fill="#2b2738" strokeWidth="1.5" />
+        {[72, 88, 104, 120].map((x) => <path key={x} d={`M${x} 26 L${x + 6} 46`} stroke="#d9c58f" strokeWidth="1.5" />)}
+      </g>
+    ),
+    silueta: () => <><ellipse cx="100" cy="58" rx="74" ry="16" /><path d="M58 60 Q58 14 100 12 Q142 14 142 60 Z" /></>,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill={R.blanco} />
+        {[76, 88, 112, 124].map((x) => <path key={x} d={`M${x} 132 V182`} stroke="#d8d4e6" strokeWidth="3" />)}
+        <path d="M100 124 V182" stroke="#c9c6d8" strokeWidth="2" />
+        {[140, 154, 168].map((y) => <circle key={y} cx="104" cy={y} r="2.2" fill="#c9c6d8" />)}
+        <path d="M74 142 H88 V152 H74 Z M112 142 H126 V152 H112 Z" fill="none" stroke="#c9c6d8" strokeWidth="1.5" />
+      </g>
+    ),
+    detalles: () => (
+      <g>
+        <path d="M84 150 L100 168 L116 150 Z" fill={R.rojo} {...C} strokeWidth="2" />
+        <Alpargatas />
+      </g>
+    ),
+  },
+  'maya-hipil': {
+    tocado: () => (
+      <g>
+        <Flor x={60} y={64} color={R.rosa} /><Flor x={72} y={56} color={R.amarillo} />
+        <Flor x={86} y={52} color={R.rojo} /><Flor x={114} y={52} color={R.morado} />
+        <Flor x={128} y={56} color={R.rosa} /><Flor x={140} y={64} color={R.amarillo} />
+        <path d="M58 70 Q100 46 142 70" fill="none" stroke={R.verde} strokeWidth="3" strokeLinecap="round" />
+      </g>
+    ),
+    silueta: () => <path d="M50 74 Q100 38 150 74 L146 80 Q100 54 54 80 Z" />,
+    ropa: () => (
+      <g>
+        <rect x="60" y="124" width="80" height="58" fill={R.blanco} />
+        {/* Solo se ve el cuerpo debajo de la cabeza (y > 150): ahí va el bordado de flores y el holán de color. */}
+        <Bordado y={163} />
+        <rect x="60" y="174" width="80" height="8" fill="#ff7a6b" />
+      </g>
+    ),
+    detalles: () => <Alpargatas />,
   },
 
   // ---------- Trajes de profesiones: lo que Mix puede ser de grande ----------

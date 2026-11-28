@@ -7,6 +7,7 @@ export const STICKERS = {
   tarjeta: { nombre: 'Tarjeta del Metro' },
   peluche: { nombre: 'Peluche de la mascota de la FES' },
   esfera: { nombre: 'Bolita de nieve del Nevado' },
+  postal: { nombre: 'Postal de las Grutas de Tolantongo' },
   mochila: { nombre: 'Mochila de la selva' },
   bufanda: { nombre: 'Bufanda del mercado' },
   sombrero: { nombre: 'Sombrero del río' },
@@ -26,6 +27,9 @@ export const TRAJES = {
   // Rumbo a las Grutas de Tolantongo: premio fijo del examen del Mundo 4 (trajes de baño).
   'tolantongo-short': { nombre: 'Tolantongo: short de baño y visera', origen: 'Constancia Mundo 4', detalle: 'Visera, short de baño con flores y chanclas para el balneario.' },
   'tolantongo-completo': { nombre: 'Tolantongo: traje de baño completo y goggles', origen: 'Constancia Mundo 4', detalle: 'Goggles, traje de baño a rayas, flotador y chanclas para el balneario.' },
+  // Rumbo a la zona maya (Yucatán): premio fijo del examen del Mundo 5 (trajes típicos).
+  'maya-guayabera': { nombre: 'Yucatán: guayabera y sombrero de jipi', origen: 'Constancia Mundo 5', detalle: 'Sombrero de jipi, guayabera blanca, paliacate rojo, pantalón blanco y alpargatas.' },
+  'maya-hipil': { nombre: 'Yucatán: hipil bordado y flores', origen: 'Constancia Mundo 5', detalle: 'Flores en el cabello, hipil blanco bordado de flores de colores, holán coral y alpargatas.' },
   // Trajes especiales: profesiones y el homenaje a Homero Gómez González, defensor del bosque de la mariposa monarca.
   matematicas: { nombre: 'Matemáticas: lentes y escuadra', origen: 'Traje especial', detalle: 'Lentes, lápiz, suéter con signos de suma, resta, multiplicación y división, y escuadra.' },
   astronauta: { nombre: 'Astronauta: casco y traje espacial', origen: 'Traje especial', detalle: 'Casco de vidrio con antena, traje blanco con panel de botones, guantes y botas.' },
