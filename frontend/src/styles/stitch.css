@@ -1425,3 +1425,49 @@ a.trajinera-nodo:focus-visible { outline: 3px solid var(--st-naranja-2); outline
 .tarea-escuela:focus-visible { outline: 3px solid #ff9f43; outline-offset: 3px; }
 @media (max-width: 639px) { .tarea-escuela { flex-direction: column; text-align: center; } }
 .tarea-escuela .tarea-escuela-cabeza { width: 84px; height: 84px; box-shadow: 0 0 0 5px var(--st-naranja-suave); }
+
+/* ===== Modo Aula: cuadrícula de clases (estructura tipo Classroom, estilo propio) ===== */
+.clases-cabecera { gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.clase-titulo { overflow-wrap: anywhere; }
+.volver-clases { align-self: flex-start; }
+.clases-vacio { gap: 12px; text-align: center; }
+.solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 1 columna en celular, 2 en tableta y hasta 4 en escritorio (3 si no caben 240px por tarjeta). */
+.clases-rejilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: 1fr; }
+.clases-rejilla > li { display: flex; min-width: 0; }
+@media (min-width: 640px) { .clases-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .clases-rejilla { grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 60px) / 4)), 1fr)); } }
+
+/* Franjas: colores fijos con texto blanco (contraste ≥ 4.5:1 en tema claro y oscuro). */
+.clase-color-0 { --clase-franja: #c2591a; }
+.clase-color-1 { --clase-franja: #047857; }
+.clase-color-2 { --clase-franja: #4f43a8; }
+.clase-color-3 { --clase-franja: #b4235f; }
+.clase-color-4 { --clase-franja: #0e7490; }
+
+.tarjeta-clase { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--st-superficie); border: 1px solid var(--st-tenue); border-radius: var(--st-radio); box-shadow: var(--st-sombra); transition: box-shadow .15s ease, transform .15s ease; }
+.tarjeta-clase:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(40, 33, 87, .08), 0 10px 24px rgba(40, 33, 87, .1); }
+.clase-enlace { position: relative; flex: 1; display: flex; flex-direction: column; text-decoration: none; color: inherit; border-radius: var(--st-radio) var(--st-radio) 0 0; }
+.clase-enlace:focus-visible { outline: 3px solid var(--st-naranja-2); outline-offset: 3px; }
+.clase-franja { background: var(--clase-franja); color: #fff; padding: 16px; border-radius: calc(var(--st-radio) - 1px) calc(var(--st-radio) - 1px) 0 0; min-height: 96px; }
+.clase-nombre { margin: 0; font: 800 22px/28px var(--font-display); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clase-enlace:hover .clase-nombre { text-decoration: underline; text-underline-offset: 3px; }
+.clase-nivel, .clase-profe { margin: 2px 0 0; font: 600 14px/20px var(--font-body); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clase-profe { opacity: .9; font-weight: 500; }
+.clase-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; min-height: 110px; }
+.clase-dato { margin: 0; display: inline-flex; align-items: center; gap: 6px; font: 600 14px/20px var(--font-body); color: var(--st-suave); }
+.clase-aviso { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--st-ambar-claro); color: var(--st-ambar-texto); font-weight: 700; }
+.clase-modulos { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.clase-modulos .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 16px; }
+
+.clase-pie { display: flex; justify-content: flex-end; align-items: center; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--st-tenue); }
+.icono-clase { width: 40px; height: 40px; flex: none; border-radius: 999px; border: 0; background: transparent; color: var(--st-suave); display: grid; place-items: center; cursor: pointer; text-decoration: none; }
+.icono-clase:hover { background: var(--st-cont); color: var(--st-tinta); }
+.icono-clase:focus-visible { outline: 3px solid var(--st-naranja-2); outline-offset: 2px; }
+.tres-puntos { font: 800 22px/1 var(--font-body); }
+.menu-clase { position: relative; }
+.menu-clase-lista { top: auto; bottom: 46px; width: 210px; }
+.menu-clase-lista .popover-item { display: flex; align-items: center; gap: 8px; }
+.menu-clase-lista .popover-item.peligro { color: var(--st-fuego); }
+@media (prefers-reduced-motion: reduce) { .tarjeta-clase, .tarjeta-clase:hover { transition: none; transform: none; } }

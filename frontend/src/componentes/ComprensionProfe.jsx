@@ -27,12 +27,64 @@ export function sugerenciaCorta(alumno, temas) {
   return null;
 }
 
+/** Barras apiladas horizontales, una por fila, con el número dentro de cada segmento y una leyenda.
+ *  La usan la gráfica de comprensión (rampa azul) y el panel Avance (semáforo).
+ *  - categorias: [{ id, nombre, clase }]   (clase = color del segmento y de la muestra de la leyenda)
+ *  - filas: [{ clave, nombre, conteo: {id: n}, quienes?: {id: [apodos]} }]
+ *  - activa / onSegmento: opcional, para filtrar por categoría al hacer clic.
+ *  - unidad: qué cuenta cada barra si no hay `quienes` ("alumno", "problema").
+ *  - vacio: texto para una fila sin nada. */
+export function BarrasApiladas({ categorias, filas, activa = null, onSegmento, unidad = 'alumno', vacio = 'Sin datos todavía' }) {
+  const [tip, setTip] = useState(null);
+  const caja = useRef(null);
+  const total = (f) => categorias.reduce((n, c) => n + (f.conteo[c.id] || 0), 0);
+  const maximo = Math.max(1, ...filas.map(total));
+  const mostrar = (e, texto) => {
+    const r = caja.current?.getBoundingClientRect();
+    const m = e.currentTarget.getBoundingClientRect();
+    if (r) setTip({ texto, x: m.left - r.left + m.width / 2, y: m.top - r.top });
+  };
+  const detalle = (f, c) => {
+    const n = f.conteo[c.id];
+    const quienes = f.quienes?.[c.id];
+    return `${f.nombre} · ${c.nombre}: ${quienes?.length ? quienes.join(', ') : `${n} ${unidad}${n === 1 ? '' : 's'}`}`;
+  };
+
+  return (
+    <div className="comp-grafica" ref={caja} onMouseLeave={() => setTip(null)}>
+      {filas.map((f) => (
+        <div key={f.clave} className="comp-fila">
+          <span className="comp-tema">{f.nombre}</span>
+          {total(f) === 0 ? <span className="cuerpo-sm texto-suave">{vacio}</span> : (
+            <div className="comp-barra" style={{ width: `${(100 * total(f)) / maximo}%` }}>
+              {categorias.map((c) => (f.conteo[c.id] || 0) > 0 && (
+                <button key={c.id} type="button"
+                  className={`comp-seg ${c.clase}${activa && activa !== c.id ? ' atenuado' : ''}`}
+                  style={{ flexGrow: f.conteo[c.id] }}
+                  aria-label={`${f.nombre}: ${c.nombre}, ${f.conteo[c.id]} ${unidad}(s)`}
+                  onMouseEnter={(e) => mostrar(e, detalle(f, c))}
+                  onFocus={(e) => mostrar(e, detalle(f, c))}
+                  onBlur={() => setTip(null)}
+                  onClick={(e) => (onSegmento ? onSegmento(c.id) : mostrar(e, detalle(f, c)))}>
+                  {f.conteo[c.id]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      {tip && <div className="comp-tip" role="status" style={{ left: tip.x, top: tip.y }}>{tip.texto}</div>}
+      <div className="comp-leyenda" aria-hidden="true">
+        {categorias.map((c) => <span key={c.id}><span className={`comp-muestra ${c.clase}`} /> {c.nombre}</span>)}
+      </div>
+    </div>
+  );
+}
+
 /** Gráfica: por tema, cuántos alumnos están en cada categoría. Filtros por categoría y por alumno (apodo). */
 export function GraficaComprension({ datos, onAlumno }) {
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState(null);
-  const [tip, setTip] = useState(null);
-  const caja = useRef(null);
 
   const alumnos = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -49,15 +101,8 @@ export function GraficaComprension({ datos, onAlumno }) {
   }).filter((f) => f.total > 0), [datos, alumnos]);
 
   const totales = Object.fromEntries(CATEGORIAS.map((c) => [c.id, filas.reduce((n, f) => n + f.por[c.id].length, 0)]));
-  const maximo = Math.max(1, ...filas.map((f) => f.total));
   const enCategoria = categoria
     ? filas.flatMap((f) => f.por[categoria].map((a) => ({ a, tema: f.nombre, frase: a.temas[f.concepto].frase }))) : [];
-
-  const mostrar = (e, texto) => {
-    const r = caja.current?.getBoundingClientRect();
-    const m = e.currentTarget.getBoundingClientRect();
-    if (r) setTip({ texto, x: m.left - r.left + m.width / 2, y: m.top - r.top });
-  };
 
   return (
     <section className="tarjeta tarjeta-grande pila-md comprension">
@@ -92,31 +137,11 @@ export function GraficaComprension({ datos, onAlumno }) {
             : 'Comparte el código para que tus alumnos se unan.'}
         </p>
       ) : (
-        <div className="comp-grafica" ref={caja} onMouseLeave={() => setTip(null)}>
-          {filas.map((f) => (
-            <div key={f.concepto} className="comp-fila">
-              <span className="comp-tema">{f.nombre}</span>
-              <div className="comp-barra" style={{ width: `${(100 * f.total) / maximo}%` }}>
-                {CATEGORIAS.map((c) => f.por[c.id].length > 0 && (
-                  <button key={c.id} type="button"
-                    className={`comp-seg comp-${c.id}${categoria && categoria !== c.id ? ' atenuado' : ''}`}
-                    style={{ flexGrow: f.por[c.id].length }}
-                    aria-label={`${f.nombre}: ${c.nombre}, ${f.por[c.id].length} alumno(s)`}
-                    onMouseEnter={(e) => mostrar(e, `${f.nombre} · ${c.nombre}: ${f.por[c.id].map((a) => a.apodo).join(', ')}`)}
-                    onFocus={(e) => mostrar(e, `${f.nombre} · ${c.nombre}: ${f.por[c.id].map((a) => a.apodo).join(', ')}`)}
-                    onBlur={() => setTip(null)}
-                    onClick={() => setCategoria(c.id)}>
-                    {f.por[c.id].length}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          {tip && <div className="comp-tip" role="status" style={{ left: tip.x, top: tip.y }}>{tip.texto}</div>}
-          <div className="comp-leyenda" aria-hidden="true">
-            {CATEGORIAS.map((c) => <span key={c.id}><span className={`comp-muestra comp-${c.id}`} /> {c.nombre}</span>)}
-          </div>
-        </div>
+        <BarrasApiladas
+          categorias={CATEGORIAS.map((c) => ({ ...c, clase: `comp-${c.id}` }))}
+          filas={filas.map((f) => ({ clave: f.concepto, nombre: f.nombre, conteo: Object.fromEntries(CATEGORIAS.map((c) => [c.id, f.por[c.id].length])),
+            quienes: Object.fromEntries(CATEGORIAS.map((c) => [c.id, f.por[c.id].map((a) => a.apodo)])) }))}
+          activa={categoria} onSegmento={setCategoria} />
       )}
 
       {categoria && (

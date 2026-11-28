@@ -93,6 +93,8 @@ export const api = {
   entregarActividad: (actId) => pedir('POST', `/actividades/${actId}/entregar`),
   comprensionGrupo: (aulaId) => pedir('GET', `/aulas/${aulaId}/comprension`),
   comprensionAlumno: (aulaId, alumnoId) => pedir('GET', `/aulas/${aulaId}/alumnos/${alumnoId}/comprension`),
+  // Panel "Avance" del aula: semáforo, gráficas, avisos y grupos de refuerzo en una llamada.
+  avanceAula: (aulaId) => pedir('GET', `/aulas/${aulaId}/avance`),
 
   // Examen diagnóstico (alumno)
   diagnostico: () => pedir('GET', '/diagnostico'),

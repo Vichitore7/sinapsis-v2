@@ -48,7 +48,10 @@ COLUMNAS_NUEVAS = {
     # Escalera de pistas: avance que el navegador todavía no confirma (turnos del tutor).
     "escaleras": {"pendiente": "JSON"},
     # Tareas del aula organizadas por módulo.
-    "actividades": {"modulo": "VARCHAR(40)"},
+    # (y luego varios módulos en una misma tarea)
+    "actividades": {"modulo": "VARCHAR(40)", "modulos": "JSON",
+                    # Tareas para algunos alumnos (refuerzo). NULL = todo el grupo, como las que ya existían.
+                    "alumno_ids": "JSON"},
 }
 
 
