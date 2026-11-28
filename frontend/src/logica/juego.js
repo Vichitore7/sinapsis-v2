@@ -64,9 +64,14 @@ export function retosCompletadosDe(estado, mundo) {
   return mundo.retos.filter((r) => estado.completados?.[r.id]).length;
 }
 
-/** El siguiente lugar a donde ir: un reto, un cofre o null si todo está hecho. */
+/**
+ * El siguiente lugar a donde ir: un reto, un cofre o null si todo está hecho.
+ * Si el diagnóstico lo puso en un mundo, se busca desde ahí; los anteriores (abiertos para repasar) van al final.
+ */
 export function siguientePaso(estado, mundos) {
-  for (const mundo of mundos) {
+  const inicio = mundos.findIndex((m) => m.id === estado.mundoInicial);
+  const orden = inicio > 0 ? [...mundos.slice(inicio), ...mundos.slice(0, inicio)] : mundos;
+  for (const mundo of orden) {
     if (mundo.proximamente) continue;
     const { nodos, cofre, abierto } = nodosDeMundo(estado, mundo);
     if (!abierto) continue;

@@ -237,3 +237,63 @@ def calificar(respuestas: dict[str, str | None], grado: str | None = None) -> di
 
 def resumen(resultados: dict[str, bool]) -> list[dict]:
     return [{"habilidad": h, "nombre": HABILIDADES.get(h, h), "logrado": ok} for h, ok in resultados.items()]
+
+
+# ---------------- Dónde empieza en el Mapa ----------------
+#
+# El examen de cada grado revisa lo del grado anterior, que es justo lo que enseña el mundo de ese grado
+# (el examen de 4.º pregunta lo de 3.º, que es la FES). Con su resultado se elige el mundo de inicio:
+#   - domina (6 a 8 aciertos de 8): empieza en el mundo de su grado;
+#   - repasa (3 a 5): empieza en el mundo de lo que le falta;
+#   - le cuesta (0 a 2): un mundo antes, para ir con calma.
+# Del 5.º en adelante todavía no hay mundos de su grado: empiezan en el último que hay.
+# Los mundos anteriores al de inicio quedan abiertos para repasar; nunca se cierra uno que ya estaba abierto.
+# Borrador: los cortes los debe revisar una maestra o un maestro.
+
+MUNDOS_POR_GRADO = ("x1", "c2", "f3", "n4")  # Canal (1.º), Centro (2.º), FES (3.º), Nevado (4.º)
+
+# grado: (si domina, si repasa, si le cuesta)
+INICIO = {
+    "P1": ("x1", "x1", "x1"),
+    "P2": ("c2", "x1", "x1"),
+    "P3": ("f3", "c2", "x1"),
+    "P4": ("n4", "f3", "c2"),
+    "P5": ("n4", "n4", "f3"),
+    "P6": ("n4", "n4", "n4"),
+    "S1": ("n4", "n4", "n4"),
+    "S2": ("n4", "n4", "n4"),
+    "S3": ("n4", "n4", "n4"),
+    None: ("n4", "f3", "c2"),  # examen general (nivel de 3.º y 4.º)
+}
+
+DOMINA, REPASA = 6, 3  # aciertos mínimos de 8
+
+
+def nivel_resultado(aciertos: int, total: int) -> str:
+    """'domina', 'repasa' o 'le_cuesta'. Escala a otro total por si un examen cambia de tamaño."""
+    proporcion = aciertos / total if total else 0
+    if proporcion >= DOMINA / 8:
+        return "domina"
+    if proporcion >= REPASA / 8:
+        return "repasa"
+    return "le_cuesta"
+
+
+def mundo_inicial(grado: str | None, aciertos: int, total: int) -> str:
+    """Id de la lección (mundo) donde conviene que empiece."""
+    opciones = INICIO.get(grado if grado in POR_GRADO else None)
+    return opciones[("domina", "repasa", "le_cuesta").index(nivel_resultado(aciertos, total))]
+
+
+def motivo(grado: str | None, leccion_id: str, nivel: str) -> str:
+    """Por qué empieza en ese mundo, en palabras para el alumno (sin calificarlo)."""
+    i = MUNDOS_POR_GRADO.index(leccion_id) if leccion_id in MUNDOS_POR_GRADO else len(MUNDOS_POR_GRADO) - 1
+    numero_grado = list(GRADOS).index(grado) if grado in GRADOS else None  # P1 = 0
+    repasar = " Los mundos de antes siguen abiertos por si quieres repasar." if i > 0 else ""
+    if numero_grado is not None and numero_grado == i:
+        return "Este es el mundo de tu grado." + repasar
+    if numero_grado is not None and numero_grado > len(MUNDOS_POR_GRADO) - 1 and nivel != "le_cuesta":
+        return "Todavía estamos preparando los mundos de tu grado; mientras, empiezas en el más avanzado." + repasar
+    if nivel == "le_cuesta":
+        return "Vamos a empezar con calma, desde lo que ya conoces. Poco a poco llegamos a lo de tu grado."
+    return "Aquí practicamos justo lo que te falta. Cuando lo termines, se abre el siguiente mundo."

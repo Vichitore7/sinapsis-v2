@@ -145,6 +145,7 @@ export function adaptarEstado(r) {
     ultimaActividad: r.ultima_actividad,
     completados: r.completados,
     mundosTerminados: r.lecciones_terminadas,
+    mundoInicial: r.leccion_inicial || null, // donde lo puso el examen diagnóstico
     stickers: r.stickers,
     ejemplosVistos: r.ejemplos_vistos,
     stats: {

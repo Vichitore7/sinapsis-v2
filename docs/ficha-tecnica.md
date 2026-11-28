@@ -1,6 +1,6 @@
 # Ficha técnica: Mix
 
-**Equipo Sinapsis** · UniconHub Hack 2026 · Repositorio: `Vichitore7/sinapsis-v2`
+**Equipo Sinapsis** · UniconHub Hack 2026 · Repositorio: `Vichitore7/sinapsis-v2` · App publicada: https://mix-sinapsis.foundathyon.dev
 
 ## Qué es
 
@@ -8,7 +8,7 @@ Mix es una app web para aprender matemáticas de 1.º de primaria a 3.º de secu
 
 **Frentes del reto que atiende:**
 - **B. IA que enseña a pensar:** pistas en lugar de respuestas, pide el razonamiento y revisa el proceso, no solo el resultado.
-- **A. Diagnóstico real:** examen de entrada según el grado y diagnóstico del error en cada ejercicio. El profesor ve en qué se atora cada alumno, por tema.
+- **A. Diagnóstico real:** examen de entrada según el grado (que además elige el mundo donde empieza el alumno) y diagnóstico del error en cada ejercicio. El profesor ve en qué se atora cada alumno, por tema.
 
 ## Stack
 
@@ -16,10 +16,11 @@ Mix es una app web para aprender matemáticas de 1.º de primaria a 3.º de secu
 |---|---|
 | Frontend | React 18 + Vite 5, CSS propio (sin librerías de interfaz), router por hash |
 | Backend | Python 3 + FastAPI, SQLAlchemy 2, Pydantic 2, gestionado con `uv` |
-| Base de datos | SQLite en desarrollo; lista para PostgreSQL (Neon o Supabase) en producción |
+| Base de datos | SQLite en desarrollo; PostgreSQL administrado en producción |
+| Publicación | Foundathyon: un solo contenedor (Dockerfile) que sirve el frontend y la API; se publica sola con cada push a `main` |
 | IA | Claude Haiku 5.5 (API de Anthropic) para el tutor y para leer la foto del cuaderno |
 | Seguridad | Contraseñas con argon2, sesión con JWT en cookie httpOnly, freno a intentos repetidos, código de recuperación con HMAC |
-| Pruebas | 243 pruebas de backend (pytest), 41 de frontend (Vitest) y una evaluación pedagógica de 30 escenarios con un juez de IA |
+| Pruebas | 279 pruebas de backend (pytest), 42 de frontend (Vitest) y una evaluación pedagógica de 30 escenarios con un juez de IA |
 
 ## Cómo funciona por dentro
 
@@ -28,7 +29,7 @@ Mix es una app web para aprender matemáticas de 1.º de primaria a 3.º de secu
 - **El error se diagnostica con reglas.** Por ejemplo: sumó en vez de multiplicar, no llevó la decena, no pidió prestado o sumó numeradores y denominadores.
 - **Memoria de aprendizaje.** Guarda por alumno y por concepto solo conteos y etiquetas, nunca el texto del chat. Un tema cuenta como dominado con 3 ejercicios distintos sin ayuda, no por un acierto.
 - **Funciona sin IA.** Si no hay conexión, no hay saldo o el alumno llega a su límite, Mix sigue ayudando con pistas por reglas.
-- **Evaluación pedagógica.** Calificación del juez: 4.8 de 5 en "guía sin dar la respuesta".
+- **Evaluación pedagógica.** Calificación del juez: 4.8 de 5 en "guía sin dar la respuesta" ([reporte](evaluacion-tutor-2026-11-24.md)).
 
 ## Qué tan adecuado es para México
 
@@ -46,7 +47,7 @@ Mix es una app web para aprender matemáticas de 1.º de primaria a 3.º de secu
 
 No se requieren grandes inversiones:
 
-1. **Publicarla:** frontend en Vercel o Netlify y backend en Render o Railway, con Postgres en Neon o Supabase. Para un piloto alcanzan los planes gratuitos o de pocos dólares al mes. El código para Postgres ya está preparado.
+1. **Publicarla:** ya está publicada en Foundathyon con Postgres administrado. Para un piloto alcanza un plan pequeño (un servicio de 256 MB que hoy usa unos 120 MB).
 2. **Costo de IA bajo y con tope:**
    - Se usa Haiku, un modelo pequeño y económico.
    - En nuestra evaluación, 30 conversaciones completas de tutoría costaron unos 0.05 USD.

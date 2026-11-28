@@ -47,6 +47,7 @@ TUTOR_ACTIVO = bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
 TUTOR_MODELO = os.environ.get("TUTOR_MODELO", "claude-haiku-5-5")
 TUTOR_ESFUERZO = os.environ.get("TUTOR_ESFUERZO", "medium")  # low | medium | high (24 nov: low "reciclaba"; probando medium)
 LECTOR_MODELO = os.environ.get("LECTOR_MODELO", TUTOR_MODELO)  # lee la foto; si Haiku falla, probar claude-sonnet-5-5
+LECTOR_ESFUERZO = os.environ.get("LECTOR_ESFUERZO", "low")  # low | medium | high
 TUTOR_LIMITE_HORA = int(os.environ.get("TUTOR_LIMITE_HORA", "40"))  # mensajes a Claude por alumno; después, reglas
 TUTOR_LIMITE_DIA = int(os.environ.get("TUTOR_LIMITE_DIA", "150"))
 # Material de estudio que lee el tutor junto con su manual (app/agente.md). Por defecto, el de docs/ del repo.

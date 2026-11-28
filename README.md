@@ -1,8 +1,28 @@
 # Mix (sinapsis-v2)
 
-**IA que enseña a pensar.** Plataforma gamificada de matemáticas básicas para alumnas y alumnos de 9 a 15 años en México. Se explora una selva de mundos y retos junto a un ajolote guía que nunca castiga el error: lo convierte en una pista.
+**IA que enseña a pensar.** App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (programa SEP 2024). La guía es Mix, un ajolote que **no piensa por ti: piensa contigo**. El alumno resuelve en su cuaderno, le toma foto y Mix lo guía con pistas hasta que encuentra la respuesta. Nunca se la da.
 
-Proyecto para UniconHub Hack / Claude Build Day (28 de noviembre de 2026).
+Equipo Sinapsis · UniconHub Hack / Claude Build Day (28 de noviembre de 2026).
+
+- **App publicada:** https://mix-sinapsis.foundathyon.dev
+- **Ficha técnica:** [docs/ficha-tecnica.md](docs/ficha-tecnica.md)
+
+## Lo principal en 1 minuto
+
+| Qué | Cómo |
+|---|---|
+| **Tutor socrático con Claude** | Pistas por "pasitos" sobre el ejercicio del alumno. Un filtro del código bloquea cualquier respuesta que traiga el resultado, aunque sea una fracción equivalente. Las cuentas de cada pasito las escribe el código, ya verificadas ([`tutor.py`](backend/app/tutor.py), [`estrategia.py`](backend/app/estrategia.py), [`pasitos.py`](backend/app/pasitos.py)). |
+| **Escáner de cuaderno** | Claude transcribe la foto **sin corregirla**; el alumno confirma antes de cualquier diagnóstico. También lee una página completa de tarea ([`lector.py`](backend/app/lector.py)). |
+| **Diagnóstico del error** | Reglas que detectan errores típicos: sumó en vez de multiplicar, no llevó la decena, sumó numeradores y denominadores… ([`operaciones.py`](backend/app/operaciones.py)). |
+| **Examen diagnóstico por grado** | 8 preguntas según el grado; con el resultado, el alumno empieza en el mundo que le toca ([`diagnostico.py`](backend/app/diagnostico.py)). |
+| **Memoria de aprendizaje** | Por alumno y por tema, solo conteos y etiquetas (nunca el texto del chat). Mix la recibe en cada mensaje para adaptar sus pistas ([`aprendizaje.py`](backend/app/aprendizaje.py)). |
+| **Aula para el profesor** | Tareas por módulo que el alumno resuelve en papel y escanea; gráfica por tema y "Tutor sugiere" con lo que domina y lo que no. |
+| **4 mundos jugables** | Xochimilco (1.º), Centro de la CDMX (2.º), FES Aragón (3.º) y Nevado de Toluca (4.º): 12 niveles cada uno, método concreto → pictórico → abstracto. |
+| **Funciona sin IA** | Sin clave, sin internet o al llegar al límite por alumno, Mix sigue ayudando con pistas por reglas. |
+
+**Calidad:** 279 pruebas de backend (pytest), 42 de frontend (Vitest) y una evaluación pedagógica de 30 escenarios con un juez de IA (4.8 de 5 en "guía sin dar la respuesta"; [reporte completo](docs/evaluacion-tutor-2026-11-24.md), código en [`backend/evaluacion/`](backend/evaluacion)).
+
+**Menores de edad:** solo apodos (sin correo ni nombre real), la foto no se guarda y a Claude no le llegan ni el apodo ni el id.
 
 ---
 
@@ -237,62 +257,71 @@ Si nada de esto funciona: copia **el error de la terminal del backend** (ahí ap
 
 ## 8. Qué hay en la app
 
-| | Alumno | Maestro |
+| | Alumno | Profesor |
 |---|---|---|
-| **Cuenta** | Usuario + contraseña + **código de recuperación** (sin correo). El código se muestra una sola vez: hay que anotarlo. | Igual. |
-| **Juego** | Mapa de mundos, retos con apoyo visual, 3 pistas socráticas, "¡Casi!" con la senda de pasos, cofres con stickers, estrellas, nivel y racha. | — |
-| **Ajolote** | Medidores de comida, pecera y alegría. Se cuida con estrellas y se le puede cambiar el nombre. | — |
-| **Aulas** | Se une con un código tipo `X7K-92B` (en Perfil) y ve las misiones asignadas. | Crea aulas, comparte y regenera el código, asigna mundos con fecha límite, quita alumnos y ve el **panel**: quién necesita apoyo, errores más comunes, qué reforzar y el detalle por alumno. |
-| **Modo Aula** | — | Prueba en el salón con un solo dispositivo, **sin internet** (se guarda en el dispositivo). |
-| **Escáner** | Foto → recorte → confirmar lectura → senda de pasos. | Igual. |
-| **Ajustes** | Tema Día, Noche o el del dispositivo. | Igual. |
+| **Cuenta** | Apodo + contraseña + código de recuperación (sin correo). Elige su grado al registrarse. | Igual. |
+| **Diagnóstico** | Examen de entrada de 8 preguntas según su grado. Lo pone en el mundo que le toca y le da el traje de ese mundo. | Gráfica por tema (dificultad / comprende / domina), filtros por alumno y "Tutor sugiere". Exporta a CSV. |
+| **Mapa** | 4 mundos temáticos de 12 niveles; cada uno termina con un examen general, certificado y trajes que abren el mundo siguiente. | — |
+| **Escáner + IA Tutor** | Foto (cámara o galería) → Mix lee la operación → el alumno confirma → chat con pistas y dibujos. | — |
+| **Aula** | Se une con un código. Ve sus tareas por módulo, las resuelve en el cuaderno y las escanea (una por una o la página completa). | Crea aulas y tareas por módulo (del banco por grado o propias) y ve cada respuesta explicada en palabras. |
+| **Habitación** | Acuario de Mix con stickers, tienda, trajes y cuidados sin costo (la mascota nunca se deteriora). | — |
+| **Perfil** | Logros, medallas, stickers, diplomas, tema Día/Noche. | Perfil. |
 
-La app se adapta sola: en **celular** el menú va abajo y en **computadora** (1024 px o más) va a la izquierda.
+En **celular** el menú va abajo y en **computadora** (1024 px o más) va a la izquierda.
 
 ### Seguridad
 
 - Contraseñas con **argon2**. El código de recuperación se guarda solo como hash (HMAC).
 - Sesión con **JWT en una cookie httpOnly**. Recuperar la cuenta o cambiar la contraseña cierra las demás sesiones.
 - **Freno a intentos** en el inicio de sesión y en la recuperación.
-- **Las respuestas nunca llegan al navegador**: el servidor valida cada intento y solo devuelve la senda de pasos.
-- **Autorización por recurso**: un maestro solo ve sus aulas (las demás dan 404) y un alumno solo su progreso.
-- Validación con **Pydantic**, ORM (**SQLAlchemy**), CORS limitado al frontend y `.env` fuera de Git.
+- **Las respuestas nunca llegan al navegador**: el servidor valida cada intento.
+- **Autorización por recurso**: un profesor solo ve sus aulas (las demás dan 404) y un alumno solo su progreso.
+- **Límite de IA por alumno** (40 mensajes por hora y 150 al día); después, pistas por reglas.
+- Validación con **Pydantic**, ORM (**SQLAlchemy**) y `.env` fuera de Git.
 
 ---
 
 ## 9. Estructura del código
 
 ```
-docs/selva-matematica/     Sistema de diseño: cómo se ve y se comporta todo. LÉANLO antes de diseñar.
-backend/
-  app/main.py              Arranque de la API, CORS, errores con forma {"error": "..."}
-  app/config.py            Lee el .env
-  app/modelos.py           Tablas de la base de datos
-  app/esquemas.py          Validación de lo que llega del navegador
-  app/seguridad.py         Contraseñas, códigos, sesión, freno a intentos, roles
-  app/juego.py             REGLAS del juego (VALORES iniciales arriba) + diagnóstico de la senda
-  app/contenido.py         Mundos y retos + generador de retos de multiplicación
-  app/servicio.py          Lógica del alumno: intentos, cofres, cuidados, mapa
-  app/semilla.py           Crea la base y los usuarios demo
-  app/rutas/               auth · juego · aulas · ajustes (un archivo por grupo de endpoints)
-  tests/                   Pruebas (pytest)
-frontend/
-  src/api.js               Todas las llamadas al backend en un solo lugar
-  src/estado/store.jsx     Sesión y estado (el servidor es la fuente de verdad)
-  src/pantallas/           Una pantalla por archivo: Cuenta, Inicio, Mapa, Reto, Mochila, Logros,
-                           Perfil, Aulas, ModoAula, Escaner
-  src/componentes/         Ajolote, íconos, ModeloVisual, SendaPasos, MensajeCasi...
-  src/logica/              Ayudas de vista, diagnóstico del escáner, Modo Aula sin internet
-  src/styles/              tokens.css (del sistema de diseño) y app.css
+backend/app/
+  main.py, config.py, db.py   Arranque, configuración y migración de columnas al arrancar
+  modelos.py, esquemas.py     Tablas y validación de lo que llega del navegador
+  seguridad.py                Contraseñas, sesión, freno a intentos, roles
+  tutor.py, agente.md         Tutor con Claude: manual del tutor, filtro anti-respuesta, límites
+  estrategia.py, pasitos.py   Escalera de pistas: el ejercicio partido en pasitos verificados
+  lector.py                   Lectura de la foto del cuaderno con Claude (visión)
+  operaciones.py              Revisión de operaciones y diagnóstico de errores típicos
+  dibujos.py                  Dibujos que Mix puede pedir (grupos, recta, fracciones…)
+  aprendizaje.py              Memoria de aprendizaje por alumno y tema
+  diagnostico.py              Examen de entrada por grado y mundo de inicio
+  actividades.py              Tareas del aula por módulo y banco de ejercicios por grado
+  servicio.py, juego.py       Mapa, intentos, exámenes de mundo, trajes, cuidados
+  contenido*.py               Mundos: Canal (1.º), Centro (2.º), FES (3.º), Nevado (4.º)
+  demo.py, semilla.py         Cuentas demo
+  rutas/                      Endpoints (auth, juego, aulas, actividades, tutor, escaner, diagnostico, habitacion…)
+backend/tests/                Pruebas (pytest)
+backend/evaluacion/           Evaluación pedagógica del tutor con juez de IA
+frontend/src/
+  api.js, ruta.js             Llamadas al backend y router por hash
+  estado/store.jsx            Sesión y estado (el servidor es la fuente de verdad)
+  pantallas/                  Inicio, Mapa, Reto, Escaner, EscanerTarea, MiAula, Habitacion, Perfil,
+                              ExamenDiagnostico, ExamenMundo, Aulas, ActividadesAula, DiagnosticoProfe…
+  componentes/                Mix (Ajolote), mundos (Canal, CDMX, FES, Nevado), DibujoTutor…
+  logica/                     Operaciones (espejo de operaciones.py), imagen, juego
+  habitacion/                 Acuario de Mix
+docs/
+  ficha-tecnica.md            Ficha técnica de la entrega
+  material-de-estudio/        Temas SEP 2024 por grado y fuentes (texto propio)
+Dockerfile                    Construye el frontend y lo sirve con FastAPI (deploy en Foundathyon)
 ```
 
 **Tareas frecuentes:**
 
-- **Agregar o cambiar retos:** edita `backend/app/contenido.py` y corre `cd backend && uv run python -m app.semilla`.
+- **Cambiar cómo se comporta Mix:** edita `backend/app/agente.md`.
 - **Agregar un endpoint:** crea la función en `backend/app/rutas/`, valida la entrada en `esquemas.py`, agrega su llamada en `frontend/src/api.js` y escribe una prueba en `backend/tests/`.
-- **Ajustar estrellas, costos o reglas:** `VALORES` al inicio de `backend/app/juego.py` (los cuidados ya no tienen costo).
-- **Cambiar a PostgreSQL:** cambia `DATABASE_URL` en `.env` e instala el driver: `uv add "psycopg[binary]"`.
-- **Ver y probar la API sin frontend:** http://localhost:8000/docs.
+- **Evaluar al tutor:** `cd backend && uv run python -m evaluacion.evaluar` (con `--juez` agrega la calificación de un juez de IA).
+- **Ver y probar la API sin frontend:** http://localhost:8000/docs (solo en desarrollo).
 
 ---
 
@@ -308,33 +337,13 @@ frontend/
 
 ## 11. Pendiente
 
-- [ ] **IA del escáner**: endpoint que lea la foto. En el frontend, `frontend/src/logica/lector.js` ya está listo para conectarse. La API key va solo en `backend/.env`.
-- [ ] **Tutor con IA** (pistas personalizadas), con límite de pistas y freno a solicitudes.
-- [ ] **Diagnóstico inicial** (examen corto por tema) y nivel estimado por tema.
-- [ ] **Revisión pedagógica** del contenido, que todo está en borrador. Faltan las unidades de División y Fracciones.
-- [ ] Modo sin conexión para el alumno: guardar intentos y enviarlos al volver el internet.
-- [ ] Revisar el tema Noche con diseño: el sistema solo define el tema Día.
-- [ ] Despliegue (Railway, Render o servidor propio) con `ENTORNO=produccion` y HTTPS.
+- [ ] Revisión pedagógica del contenido por una maestra o un maestro (hoy es borrador).
+- [ ] Probar la lectura con más fotos reales de cuaderno.
+- [ ] Mundos de 5.º y 6.º de primaria y de secundaria.
+- [ ] Piloto en una escuela para medir el avance con el diagnóstico de entrada.
+- [ ] Aviso de privacidad y consentimiento de madres, padres o tutores.
 
-
-## Habitación del ajolote (integración v2.0)
-
-La sección **Mascota** se reemplazó por **Habitación** (`#/habitacion`; alias `#/mochila` y `#/mascota`). Se mantiene el rediseño Stitch y el progreso de los mundos, los exámenes, los trajes, el diagnóstico, las aulas y el tutor. La habitación tiene decoración isométrica, inventario, compras con las estrellas reales, cuidados arrastrables, descanso y guardado por alumno. Trajes conserva el armario y permite equipar los premios necesarios para abrir mundos.
-
-- [Diseño y API de Habitación](docs/selva-matematica/Habitacion.md)
-- [Pruebas de integración](docs/PRUEBAS-HABITACION.md)
-
-Arranca los servicios como antes (`uv sync`, `uv run uvicorn app.main:app --reload` en backend; `npm ci`, `npm run dev` en frontend). Para conservar cuentas, usa una copia de **la base de datos de esta nueva versión v2.0** y su `.env` local, con ambos servidores detenidos y respaldo previo. No reemplaces la base de esta versión con la de la versión anterior del juego: los usuarios y mundos podrían no coincidir. Este ZIP no fusiona bases de datos ni incluye archivos privados, entornos virtuales o dependencias instaladas. Las tablas activas de Habitación se crean al arrancar; se migra automáticamente la columna de temporizadores de mascotas. El minijuego de burbujas se retiró. Los datos de una tabla histórica de burbujas no se borran.
-
-### Actualización de Cuidados v3
-
-Alimentar, limpiar y dormir son gratuitos y tienen recargas independientes de tres minutos, validadas por FastAPI. Cada barra que llega a cinco marcas desde un valor menor da una estrella verde sin XP. Jugar abre Mundos. El descanso requiere cama y se termina tocando la pantalla. Consulta [reglas](docs/selva-matematica/Recompensas-y-cuidados.md).
-
-### Actualización Tienda v4
-
-La tienda desbloquea decoraciones según las trajineras completadas de El Canal de los Números, no según la XP. Los accesorios especiales se desbloquean al superar las trajineras 3, 6, 9 y 12. Los precios, estrellas verdes e inventario previo se conservan. No se requiere ninguna migración adicional ni dependencias nuevas. Consulta [Habitación](docs/selva-matematica/Habitacion.md).
-
-En Tienda y Trajes v4, el personaje de Habitación usa el ajolote original de Mix (sin traje especial por defecto). El armario permite volver a ese aspecto sin perder los trajes ni el progreso.
+---
 
 ## Licencia
 

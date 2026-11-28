@@ -43,7 +43,11 @@ export async function recortarYComprimir(src, marco, { lado = 1200, maxBytes = M
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(sw * escala));
     canvas.height = Math.max(1, Math.round(sh * escala));
-    canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    const ctx = canvas.getContext('2d');
+    // JPEG no tiene transparencia: sin fondo, un PNG transparente (una captura, un dibujo) sale negro y Mix no lo lee.
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     const url = canvas.toDataURL('image/jpeg', calidad);
     if (bytesDeDataUrl(url) <= maxBytes) return url;
     if (calidad > 0.5) calidad -= 0.15;

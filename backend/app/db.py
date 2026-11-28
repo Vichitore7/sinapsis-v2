@@ -49,6 +49,8 @@ COLUMNAS_NUEVAS = {
     "escaleras": {"pendiente": "JSON"},
     # Tareas del aula organizadas por módulo.
     "actividades": {"modulo": "VARCHAR(40)"},
+    # Mundo de inicio que eligió el examen diagnóstico.
+    "estado_juego": {"leccion_inicial": "VARCHAR(20)"},
 }
 
 

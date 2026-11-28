@@ -26,11 +26,11 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
 - **Frontend:** React 18 + Vite, en `frontend/`.
   - Router por hash (`ruta.js`) y estado en un context (`estado/store.jsx`, `useJuego`).
   - Estilos: `styles/app.css` + `styles/stitch.css` (rediseño Stitch, naranja pastel, tokens `--st-*`).
-  - `npm run dev` arranca en :5173 y manda `/api` al backend por el proxy de Vite. Pruebas: `npm test` (41).
+  - `npm run dev` arranca en :5173 y manda `/api` al backend por el proxy de Vite. Pruebas: `npm test` (42).
 - **Backend:** FastAPI + SQLAlchemy + SQLite, con `uv`, en `backend/`.
   - `uv run uvicorn app.main:app --port 8000 --reload`
   - Datos de prueba: `uv run python -m app.semilla --demo`
-  - Pruebas: `uv run pytest` (244). Si falla todo, revisa que no esté exportada una `DATABASE_URL` vieja.
+  - Pruebas: `uv run pytest` (279). Si falla todo, revisa que no esté exportada una `DATABASE_URL` vieja.
 - **Seguridad:**
   - Contraseñas con argon2, sesión con JWT en cookie httpOnly y freno a intentos repetidos.
   - Código de recuperación guardado con HMAC.
@@ -46,6 +46,7 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
   - **Mi Aula:** clases tipo Classroom, con mi avance y el promedio del grupo.
   - **Perfil:** logros, medallas, stickers, diplomas y personalizar.
   - **Examen diagnóstico:** arranca solo la primera vez que entra el alumno. **Según el grado** (de Samuel, 25 nov): el grado que elige al crear su cuenta se guarda en el servidor (`usuarios.grado`) y hay un examen de 8 preguntas por grado (P1 a S3) en `diagnostico.py`; las cuentas sin grado siguen con el examen general.
+    - **Mundo de inicio (28 nov):** al terminar, `diagnostico.mundo_inicial` (tabla `INICIO`: domina 6–8 → mundo de su grado; repasa 3–5 → el de lo que le falta; le cuesta 0–2 → uno antes) lo pone en ese mundo (`estado_juego.leccion_inicial`; ese y los anteriores quedan abiertos, nunca se cierra uno) y le da los trajes que abren ese mundo (`servicio.trajes_de_entrada`); los de los mundos saltados se ganan jugando. El Mapa baja solo a ese mundo (`IR_A_MUNDO` en `sessionStorage`). Los cortes son borrador: falta revisión docente.
   - **Mascota → Habitación** (de Adrian, 25 nov): acuario con stickers (día y noche), tienda y escenario (`frontend/src/habitacion/`, `pantallas/Habitacion.jsx`, `rutas/habitacion.py`). Los cuidados no cuestan estrellas; hay un tiempo de espera entre cuidados (`mascotas.cuidados_hasta`) y para dormir hay que poner la cama.
 - **Profesor:** Modo Aula, Diagnóstico y Perfil.
   - **Actividades del aula (25 nov):** `app/actividades.py` + `rutas/actividades.py` (pruebas en `tests/test_actividades.py`); frontend en `componentes/ActividadesProfe.jsx` (Modo Aula), `componentes/Actividades.jsx` (Mi Aula) y `componentes/ComprensionProfe.jsx` (Diagnóstico). Separadas del Mapa: el Aula y el Escáner son para estudiar.
@@ -83,7 +84,7 @@ App web para aprender matemáticas de 1.º de primaria a 3.º de secundaria (Mé
 - **Ramas:** `main`, `dev`, `victor`, `gera`, `katia`, `samuel` y `zulu`.
   - Hasta `f2d0fc6` todas estaban iguales.
   - **Desde ahora solo se sube a `victor` y a `dev`, de preferencia con Pull Request.** Si se empuja a la rama de otra persona se le puede pisar el trabajo.
-  - **Ojo al subir:** el PR #8 de Adrian traía una copia completa del proyecto dentro de una carpeta `sinapsis-v2/` (por eso la app no la usaba); se integró en las carpetas correctas en el #9. Sube siempre desde la carpeta del repo, nunca una copia dentro de ella. `zulu` todavía tiene esa copia vieja.
+  - **Ojo al subir:** el PR #8 de Adrian traía una copia completa del proyecto dentro de una carpeta `sinapsis-v2/` (por eso la app no la usaba); se integró en las carpetas correctas en el #9. Sube siempre desde la carpeta del repo, nunca una copia dentro de ella. `zulu` se dejó igual a `dev` el 28 nov (Adrian volvió a subir la copia vieja; que trabaje desde un clon nuevo).
   - Antes de subir: `git pull origin dev`.
 - Hacer commit o push solo cuando quien está trabajando lo pida.
 
@@ -112,7 +113,7 @@ La app está publicada en **https://mix-sinapsis.foundathyon.dev** (Foundathyon,
 - A Claude solo le llegan la operación y el chat: ni apodo ni id.
 - Frontend: `api.tutor()` en `api.js`; `Escaner.jsx` contesta con reglas si no hay conexión.
 
-**Lectura de la foto (24 nov):** `app/lector.py` + `POST /api/escaner/leer` (`rutas/escaner.py`, pruebas en `tests/test_lector.py`).
+**Lectura de la foto (24 nov; revisada 28 nov):** el 28 nov Haiku, Sonnet 5 y Sonnet 5.5 leyeron 13/13 fotos de prueba (columna, casita, fracciones, borrosa); `LECTOR_ESFUERZO` configurable; `imagen.js` pinta fondo blanco (un PNG transparente salía negro). `app/lector.py` + `POST /api/escaner/leer` (`rutas/escaner.py`, pruebas en `tests/test_lector.py`).
 - Recibe `{ foto: dataURL }` y regresa `{ lectura: { a, op, b, c | null, dudoso } | null, origen }`. Claude **transcribe sin corregir** (aunque el resultado esté mal); `c` es null si el alumno no escribió resultado.
 - La foto solo vive en memoria durante la petición: no se guarda ni se registra. Cuenta para el límite del alumno.
 - Modelo: `LECTOR_MODELO` (por defecto el mismo que `TUTOR_MODELO`, Haiku). Si en fotos reales lee mal, probar `claude-sonnet-5-5` solo aquí.
@@ -171,11 +172,10 @@ La app está publicada en **https://mix-sinapsis.foundathyon.dev** (Foundathyon,
 Prioridades para la entrega:
 1. **IA real:** el tutor y la lectura de la foto ya usan Claude; falta probar con fotos reales y comparar Haiku contra Sonnet.
 2. **Contenido:** cerrar un grado completo (3.º de primaria: multiplicación + división + fracciones, unos 12 retos por mundo). El Mundo 3 (FES, 3.º) ya está; el **diagnóstico según el grado** ya está (Samuel, 25 nov).
-3. **Publicarla:** ✓ ya está en Foundathyon (ver "Deploy"). Falta un GitHub Actions que corra las pruebas en cada push.
+3. **Publicarla:** ✓ ya está en Foundathyon (ver "Deploy"). ✓ `.github/workflows/pruebas.yml` corre pytest, Vitest y el build en cada push y PR.
 4. **Presentación:** video de respaldo de la demo y pasar `dev` a `main`.
 
 Limpieza (baja prioridad):
-- `pantallas/ModoAula.jsx` ya no se usa.
 - `app.css` y `stitch.css` se pisan entre sí.
 - La app descarga las fuentes Baloo y Nunito aunque ya no se usan.
 - `docs/selva-matematica` es del diseño anterior.

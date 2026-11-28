@@ -7,6 +7,7 @@ import Ajolote from '../componentes/Ajolote.jsx';
 import I from '../componentes/IconosUI.jsx';
 import LogroBienvenida, { borrarBienvenida, leerBienvenida } from '../componentes/LogroBienvenida.jsx';
 import { ir } from '../ruta.js';
+import { IR_A_MUNDO } from './Mapa.jsx';
 
 export default function ExamenDiagnostico() {
   const { usuario, estado, aplicarServidor } = useJuego();
@@ -48,10 +49,18 @@ export default function ExamenDiagnostico() {
   };
 
   // Al terminar: si la cuenta es nueva, primero la notificación del logro de bienvenida.
+  // Si el diagnóstico eligió un mundo, después va directo al Mapa (que se abre en ese mundo).
+  const destino = resultado?.ubicacion ? '/mapa' : null;
+  const avisarMapa = () => {
+    try { sessionStorage.setItem(IR_A_MUNDO, resultado.ubicacion.leccion_id); } catch { /* sin sessionStorage: solo no baja */ }
+  };
   const entrar = () => {
     const pendiente = leerBienvenida(usuario.id);
     if (pendiente) setBienvenida(pendiente);
-    else cargarSelva();
+    else {
+      if (destino) { avisarMapa(); ir(destino); }
+      cargarSelva();
+    }
   };
 
   const salirDeBienvenida = (ruta) => {
@@ -71,7 +80,8 @@ export default function ExamenDiagnostico() {
       <div className="examen">
         <div className="tarjeta-entrada">
           <LogroBienvenida bienvenida={bienvenida}
-            onInicio={() => salirDeBienvenida('/')} onStickers={() => salirDeBienvenida('/perfil/stickers')} />
+            onInicio={() => { if (destino) avisarMapa(); salirDeBienvenida(destino || '/'); }} onStickers={() => salirDeBienvenida('/perfil/stickers')}
+            textoSeguir={destino ? 'Ir a mi mundo' : undefined} />
         </div>
       </div>
     );
@@ -102,7 +112,30 @@ export default function ExamenDiagnostico() {
               <div className="chips" style={{ marginTop: 8 }}>{reforzar.map((h) => <span key={h.habilidad} className="chip">{h.nombre}</span>)}</div>
             </div>
           )}
-          <button className="btn btn-naranja btn-grande" onClick={entrar}>Entrar a la selva <I n="flecha" /></button>
+          {resultado.ubicacion && (
+            <div className="tarjeta-suave pila-sm">
+              <span className="sobre"><I n="mapa" tamano={14} /> Tu punto de partida</span>
+              <p className="t-md" style={{ margin: 0 }}>Mundo {resultado.ubicacion.numero}: {resultado.ubicacion.nombre}</p>
+              <p className="cuerpo-md texto-suave" style={{ margin: 0 }}>{resultado.ubicacion.motivo}</p>
+              {resultado.ubicacion.trajes?.length > 0 && (
+                <>
+                  <span className="sobre verde" style={{ marginTop: 4 }}><I n="sombrero" tamano={14} /> Trajes para este mundo</span>
+                  <div className="trajes">
+                    {resultado.ubicacion.trajes.map((t) => (
+                      <div key={t.id} className="traje-carta">
+                        <span className="traje-arte"><Ajolote estado="celebrando" tamano={80} traje={t.id} etiqueta={t.nombre} /></span>
+                        <b className="t-sm">{t.nombre}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>Los de los otros mundos los ganas jugándolos. Los encuentras en tu Perfil → Stickers.</p>
+                </>
+              )}
+            </div>
+          )}
+          <button className="btn btn-naranja btn-grande" onClick={entrar}>
+            {resultado.ubicacion ? 'Ir a mi mundo' : 'Entrar a la selva'} <I n="flecha" />
+          </button>
         </section>
       </div>
     );
