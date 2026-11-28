@@ -29,3 +29,14 @@ export function posicionMascota(escenario, cama, recursoCama, dormido) {
   const b=caja(cama,recursoCama);
   return {x:b.x+b.width*145/240,y:b.y+b.height*163/240,ancho:b.width*.55};
 }
+
+// Tamaño del cuarto (ampliaciones del catálogo): 0 normal, 1 mediano, 2 grande.
+export function escenarioDe(catalogo, nivel = 0) {
+  const a = catalogo.ampliaciones?.[nivel] || catalogo.ampliaciones?.[0];
+  return a ? { ...catalogo.escenario, ...a.escenario } : catalogo.escenario;
+}
+/** Dibujo del fondo para ese tamaño: fondos/bosque.svg → fondos/bosque-grande.svg. */
+export function imagenFondo(imagen, catalogo, nivel = 0) {
+  const sufijo = catalogo.ampliaciones?.[nivel]?.sufijo || '';
+  return sufijo ? imagen.replace(/\.svg$/, `${sufijo}.svg`) : imagen;
+}

@@ -2,6 +2,7 @@ from app import contenido_canal as canal
 from app import contenido_cdmx as cdmx
 from app import contenido_fes as fes
 from app import contenido_nevado as nevado
+from app import contenido_tolantongo as tolantongo
 from app import juego
 from app.contenido import TRAJES_SUBCULTURAS
 from tests.conftest import registrar
@@ -66,7 +67,7 @@ def test_contenido_no_trae_respuestas(cliente):
     texto = cliente.get("/api/contenido").text
     assert '"respuesta"' not in texto and "explicacion" not in texto
     mundos = cliente.get("/api/contenido").json()["mundos"]
-    assert [m["id"] for m in mundos[:5]] == ["x1", "c2", "f3", "n4", "m2"] and "m1" not in [m["id"] for m in mundos]
+    assert [m["id"] for m in mundos[:6]] == ["x1", "c2", "f3", "n4", "t5", "m2"] and "m1" not in [m["id"] for m in mundos]
     canal_ = mundos[0]
     assert canal_["nombre"] == "El Canal de los Números" and canal_["tema"] == "xochimilco"
     assert len(canal_["retos"]) == 36 and {r["nivel"] for r in canal_["retos"]} == set(range(1, 13))
@@ -79,7 +80,9 @@ def test_contenido_no_trae_respuestas(cliente):
     assert fes_["nombre"] == "La FES de los Números" and fes_["tema"] == "fes" and len(fes_["retos"]) == 36
     nev = mundos[3]
     assert nev["nombre"] == "El Nevado de los Números" and nev["tema"] == "nevado" and len(nev["retos"]) == 36
-    assert mundos[4]["retos"][0]["id"] == "m2-r1" and len(mundos[4]["retos"][0]["pistas"]) == 3
+    tol = mundos[4]
+    assert tol["nombre"] == "Las Grutas de los Números" and tol["tema"] == "tolantongo" and len(tol["retos"]) == 36
+    assert mundos[5]["retos"][0]["id"] == "m2-r1" and len(mundos[5]["retos"][0]["pistas"]) == 3
 
 
 def _niveles(c, mundo):
@@ -115,11 +118,12 @@ def _terminar_canal(c):
 
 
 def _hasta_el_mercado(c):
-    """Canal + Centro + FES + Nevado: deja abierto El mercado (Mundo 5, multiplicación)."""
+    """Canal + Centro + FES + Nevado + Tolantongo: deja abierto El mercado (Mundo 6, multiplicación)."""
     _terminar(c, canal, "c2")
     _terminar(c, cdmx, "f3")
     _terminar(c, fes, "n4")
-    _terminar(c, nevado, "m2")
+    _terminar(c, nevado, "t5")
+    _terminar(c, tolantongo, "m2")
 
 
 def test_fes_tercero_y_premio_para_el_frio(cliente):
@@ -635,7 +639,7 @@ def test_dos_peticiones_a_la_vez_de_una_cuenta_nueva_responden_bien(cliente):
 
 def test_opciones_caben_en_la_respuesta():
     """Reto.jsx manda la respuesta recortada a 60 caracteres (y el servidor acepta 60): ninguna opción puede ser más larga."""
-    for mundo in (canal, cdmx, fes, nevado):
+    for mundo in (canal, cdmx, fes, nevado, tolantongo):
         for e in mundo.ejercicios() + mundo.examen():
             for o in e.get("opciones") or []:
                 assert len(o) <= 60, (e["id"], o)
@@ -655,7 +659,7 @@ def test_nevado_cuarto_y_premio_para_tolantongo(cliente):
     _terminar(cliente, cdmx, "f3")
     _terminar(cliente, fes, "n4")
     est = cliente.get("/api/juego/estado").json()
-    assert est["mapa"]["n4"]["nodos"]["n4-n01-1"] == "actual" and est["mapa"]["m2"]["abierta"] is False
+    assert est["mapa"]["n4"]["nodos"]["n4-n01-1"] == "actual" and est["mapa"]["t5"]["abierta"] is False
     for e in nevado.ejercicios()[:15]:
         assert cliente.post(f"/api/ejercicios/{e['id']}/intentos", json={"respuesta": e["respuesta"]}).json()["correcto"], e["id"]
     # 234 × 12 por productos parciales: si solo hizo 234 × 10 no se le da el resultado.
@@ -666,7 +670,7 @@ def test_nevado_cuarto_y_premio_para_tolantongo(cliente):
     premio = _examen(cliente, nevado)
     est = cliente.get("/api/juego/estado").json()
     assert "esfera" in est["stickers"] and premio == ["tolantongo-short", "tolantongo-completo"]
-    assert cliente.put("/api/mascota/traje", json={"traje": premio[1]}).json()["mapa"]["m2"]["abierta"] is True
+    assert cliente.put("/api/mascota/traje", json={"traje": premio[1]}).json()["mapa"]["t5"]["abierta"] is True
 
 
 def test_nevado_respeta_el_programa_de_cuarto():
@@ -676,3 +680,45 @@ def test_nevado_respeta_el_programa_de_cuarto():
             assert len(str(e["a"])) <= 3 and len(str(e["b"])) <= 2 and len(e["respuesta"]) <= 5, e["id"]
         if e["tipo"] == "conteo":
             assert len(e["respuesta"]) <= 5, e["id"]
+
+
+def test_tolantongo_quinto_y_premio_para_la_zona_maya(cliente):
+    registrar(cliente)
+    _terminar(cliente, canal, "c2")
+    _terminar(cliente, cdmx, "f3")
+    _terminar(cliente, fes, "n4")
+    _terminar(cliente, nevado, "t5")
+    est = cliente.get("/api/juego/estado").json()
+    assert est["mapa"]["t5"]["nodos"]["t5-n01-1"] == "actual" and est["mapa"]["m2"]["abierta"] is False
+    # Un descuento mal calculado (pagó el descuento en lugar del precio) no es correcto y no da la respuesta.
+    for e in tolantongo.ejercicios()[:20]:
+        assert cliente.post(f"/api/ejercicios/{e['id']}/intentos", json={"respuesta": e["respuesta"]}).json()["correcto"], e["id"]
+    r = cliente.post("/api/ejercicios/t5-n07-3/intentos", json={"respuesta": "20"}).json()
+    assert r["correcto"] is False and "180" not in (r["diagnostico"]["pregunta"] or "")
+    for e in tolantongo.ejercicios()[20:]:
+        assert cliente.post(f"/api/ejercicios/{e['id']}/intentos", json={"respuesta": e["respuesta"]}).json()["correcto"], e["id"]
+    premio = _examen(cliente, tolantongo)
+    est = cliente.get("/api/juego/estado").json()
+    assert "postal" in est["stickers"] and premio == ["maya-guayabera", "maya-hipil"]
+    assert cliente.put("/api/mascota/traje", json={"traje": premio[1]}).json()["mapa"]["m2"]["abierta"] is True
+
+
+def test_tolantongo_respeta_el_programa_de_quinto():
+    """5.º: 12 niveles de 3 con su fase CPA, respuestas numéricas enteras de hasta 6 cifras y opciones sin equivalentes
+    (si la respuesta es 1/2, ninguna otra opción puede valer lo mismo, como 2/4 o 0.5)."""
+    from fractions import Fraction
+    todos = tolantongo.ejercicios() + tolantongo.examen()
+    assert len(tolantongo.ejercicios()) == 36 and len(tolantongo.examen()) == 12
+    fases = {e["nivel"]: e["fase_cpa"] for e in tolantongo.ejercicios()}
+    assert [fases[n] for n in (1, 4, 5, 8, 9, 12)] == ["concreto", "concreto", "pictórico", "pictórico", "abstracto", "abstracto"]
+    for e in todos:
+        if e["tipo"] == "conteo":
+            assert e["respuesta"].isdigit() and len(e["respuesta"]) <= 6, e["id"]
+        if e["tipo"] == "opcion":
+            valores = []
+            for o in e["opciones"]:
+                try:
+                    valores.append(Fraction(o.replace(" kg", "").replace("$", "")))
+                except ValueError:
+                    valores.append(o)
+            assert len(set(valores)) == len(valores), e["id"]

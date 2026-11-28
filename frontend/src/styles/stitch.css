@@ -1419,9 +1419,81 @@ a.trajinera-nodo:focus-visible { outline: 3px solid var(--st-naranja-2); outline
 .nev-reticula i { width: 22px; height: 22px; border: 1px solid #b9c7d8; }
 .nev-reticula i.si { background: #f3e3c3; border-color: #8b5a2b; }
 
+/* =========================================================
+   Mundo 5: Las Grutas de los Números (de Pachuca a Tolantongo, Hidalgo)
+   Reusa la estructura de los otros mundos; cambia colores con variables.
+   ========================================================= */
+/* Fondo: agua turquesa de las pozas con burbujas y, al centro, la carretera del Tuzobús. */
+.tema-tolantongo, .tolantongo-mapa {
+  --canal-agua-1: #d9f6f1; --canal-agua-2: #b5ebe3; --canal-ola: rgba(255, 255, 255, .5);
+  --canal-orilla: #e6d3b8; --canal-borde: #13877d; --canal-tarjeta: rgba(255, 255, 255, .94);
+  --tol-agua-1: #c9f2ec; --tol-agua-2: #8fded6; --tol-burbuja: rgba(255, 255, 255, .85); --tol-roca: rgba(201, 141, 90, .35);
+  --tol-asfalto: #6b6878; --tol-raya: #fff3b0; --tol-orilla: #c98d5a;
+}
+:root[data-tema="oscuro"] .tema-tolantongo, :root[data-tema="oscuro"] .tolantongo-mapa {
+  --canal-agua-1: #12302f; --canal-agua-2: #0d2423; --canal-ola: rgba(200, 255, 245, .06);
+  --canal-orilla: #4a3b2c; --canal-borde: #3fd0c2; --canal-tarjeta: rgba(31, 27, 56, .94);
+  --tol-agua-1: #123a38; --tol-agua-2: #0c2a29; --tol-burbuja: rgba(200, 255, 245, .25); --tol-roca: rgba(120, 80, 50, .35);
+  --tol-asfalto: #3a3748; --tol-raya: #b8ac6a; --tol-orilla: #7a5537;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .tema-tolantongo, :root:not([data-tema="claro"]) .tolantongo-mapa {
+    --canal-agua-1: #12302f; --canal-agua-2: #0d2423; --canal-ola: rgba(200, 255, 245, .06);
+    --canal-orilla: #4a3b2c; --canal-borde: #3fd0c2; --canal-tarjeta: rgba(31, 27, 56, .94);
+    --tol-agua-1: #123a38; --tol-agua-2: #0c2a29; --tol-burbuja: rgba(200, 255, 245, .25); --tol-roca: rgba(120, 80, 50, .35);
+    --tol-asfalto: #3a3748; --tol-raya: #b8ac6a; --tol-orilla: #7a5537;
+  }
+}
+.tolantongo-mapa {
+  background:
+    radial-gradient(circle at 30% 30%, transparent 0 3px, var(--tol-burbuja) 3.2px 4.4px, transparent 4.8px) 0 0 / 46px 46px,
+    radial-gradient(circle at 70% 70%, var(--tol-burbuja) 0 1.8px, transparent 2.4px) 0 0 / 29px 29px,
+    linear-gradient(90deg, var(--tol-roca) 0 6%, transparent 14% 86%, var(--tol-roca) 94%),
+    linear-gradient(180deg, var(--tol-agua-1), var(--tol-agua-2));
+}
+.tolantongo-mapa::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: 50%; width: 112px; transform: translateX(-50%);
+  background:
+    linear-gradient(90deg, var(--tol-orilla) 0 8%, transparent 8% 92%, var(--tol-orilla) 92%),
+    linear-gradient(180deg, var(--tol-raya) 0 55%, transparent 55%) 50% 0 / 6px 40px repeat-y,
+    var(--tol-asfalto);
+  border-radius: 8px; box-shadow: 0 0 0 2px rgba(0, 0, 0, .08); }
+@media (max-width: 639px) { .tolantongo-mapa::before { width: 84px; } }
+
+.tuza-apagada { color: var(--st-suave); }
+.vapor-termal { opacity: .85; }
+
+/* Portada del ejercicio: turquesa de las pozas y roca de la barranca. */
+.tema-tolantongo .canal-portada { background: linear-gradient(135deg, #13877d, #1fb5a8 60%, #7fe0e6); }
+.tema-tolantongo .canal-portada::after { background: repeating-linear-gradient(90deg, #f4fbf8 0 18px, #c98d5a 18px 36px); }
+.tema-tolantongo .examen-portada { background: linear-gradient(135deg, #13877d, #8f5b37 60%, #c98d5a); }
+.tema-tolantongo .cdmx-tabla th { background: #13877d; }
+
+/* ---------- Dibujos de los ejercicios de 5.º ---------- */
+.tol-cifras { display: grid; grid-template-columns: repeat(6, 46px); gap: 3px; padding: 10px; border-radius: 14px; background: var(--canal-tarjeta); }
+.tol-cifras span { display: grid; place-items: center; height: 40px; border: 2.5px solid #1e1b3a; border-radius: 8px; background: #fff;
+  font: 900 24px/1 var(--font-body); color: #1e1b3a; }
+.tol-cifras .cab { height: 26px; font-size: 13px; background: #13877d; color: #fff; }
+.tol-cifras .cab.miles { background: #7b5cd6; }
+.tol-cifras .cifra.miles { background: #f1ecff; }
+.tol-cifras .cifra.marcada { background: #ffd166; box-shadow: 0 0 0 3px #e4572e; }
+.tol-plano { width: min(100%, 320px); height: auto; }
+.tol-figura { width: min(100%, 360px); height: auto; }
+.tol-cien i.si { background: #1fb5a8; }
+.tol-recuerda { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 26px; border: 3px solid #1e1b3a;
+  border-radius: 14px; background: #e9fbf8; box-shadow: 0 4px 0 rgba(0, 0, 0, .12); }
+.tol-recuerda small { font: 800 12px/1 var(--font-body); color: #13877d; text-transform: uppercase; letter-spacing: .08em; }
+.tol-recuerda b { font: 900 28px/1.2 var(--font-body); color: #1e1b3a; }
+.tol-dados { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 320px; }
+
 /* Inicio: "¿Te dejaron tarea en tu escuela?" → escáner con el ajolote. */
 .tarea-escuela { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; border: 2px dashed #ffc58f; transition: transform .15s ease, box-shadow .15s ease; }
 .tarea-escuela:hover { transform: translateY(-2px); box-shadow: var(--st-sombra, 0 6px 18px rgba(0,0,0,.08)); }
 .tarea-escuela:focus-visible { outline: 3px solid #ff9f43; outline-offset: 3px; }
 @media (max-width: 639px) { .tarea-escuela { flex-direction: column; text-align: center; } }
 .tarea-escuela .tarea-escuela-cabeza { width: 84px; height: 84px; box-shadow: 0 0 0 5px var(--st-naranja-suave); }
+
+/* Trajes que todavía no gana: sombra negra (adelanto sin mostrar el traje) */
+.traje-secreto { opacity: .9; }
+.traje-secreto .traje-arte { background: var(--st-cont); }
+.traje-sombra { display: grid; place-items: center; filter: brightness(0) opacity(.78); }
+.traje-sombra .ajolote { pointer-events: none; }

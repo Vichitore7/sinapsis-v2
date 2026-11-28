@@ -63,6 +63,8 @@ export const api = {
   habitacion: () => pedir('GET', '/habitacion'),
   guardarHabitacion: (d) => pedir('PUT', '/habitacion', d),
   comprarSticker: (stickerId) => pedir('POST', '/habitacion/compras', { stickerId }),
+  comprarFondo: (fondoId) => pedir('POST', '/habitacion/fondos/compras', { fondoId }),
+  comprarAmpliacion: (nivel) => pedir('POST', '/habitacion/ampliaciones/compras', { nivel }),
 
   // Aulas
   aulas: () => pedir('GET', '/aulas'),
