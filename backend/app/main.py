@@ -11,9 +11,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import update
 
-from . import config
+from . import config, demo
 from .db import Base, SesionLocal, engine, migrar_columnas
 from .modelos import Mascota
 from .rutas import actividades, ajustes, auth, aulas, diagnostico, juego, tutor, habitacion, escaner
@@ -38,6 +39,8 @@ async def ciclo(_: FastAPI):
         # 25 nov: el ajolote se llamaba Kiko por defecto (y un rato Mih); ahora es Mix. El que le puso otro nombre lo conserva.
         db.execute(update(Mascota).where(Mascota.nombre.in_(["Kiko", "Mih"])).values(nombre="Mix"))
         db.commit()
+        if len(config.DEMO_PASSWORD) >= 6:  # app publicada: cuentas demo con una contraseña que solo sabe el equipo
+            demo.crear(db, config.DEMO_PASSWORD)
     yield
 
 
@@ -46,6 +49,10 @@ app = FastAPI(
     version="0.1.0",
     description="Backend de Mix: cuentas sin correo, retos validados en el servidor, progreso, ajolote y aulas.",
     lifespan=ciclo,
+    # En producción no se publica la documentación de la API (Swagger, ReDoc ni el esquema).
+    docs_url=None if config.ENTORNO == "produccion" else "/docs",
+    redoc_url=None if config.ENTORNO == "produccion" else "/redoc",
+    openapi_url=None if config.ENTORNO == "produccion" else "/openapi.json",
 )
 
 app.add_middleware(
@@ -85,3 +92,8 @@ def salud() -> dict:
 
 for r in (auth.router, juego.router, aulas.router, diagnostico.router, ajustes.router, tutor.router, habitacion.router, escaner.router, actividades.router):
     app.include_router(r, prefix="/api")
+
+# Deploy en un solo servicio: el frontend construido se sirve en "/" (el router es por hash, basta index.html).
+# Va al final para que /api y /salud tengan prioridad.
+if config.SERVIR_FRONTEND and config.FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")
