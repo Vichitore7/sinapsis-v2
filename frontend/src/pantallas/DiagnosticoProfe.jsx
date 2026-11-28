@@ -136,7 +136,8 @@ function Panel({ datos, aulaNombre, onAlumno }) {
   );
 }
 
-function DetalleAlumno({ aulaId, alumno, resumen, onCerrar, onExpulsar }) {
+// También lo usa el panel Avance del aula (componentes/AvanceAula.jsx).
+export function DetalleAlumno({ aulaId, alumno, resumen, onCerrar, onExpulsar }) {
   return (
     <section className="tarjeta tarjeta-grande">
       <div className="fila-entre">
@@ -160,7 +161,8 @@ function DetalleAlumno({ aulaId, alumno, resumen, onCerrar, onExpulsar }) {
   );
 }
 
-export default function DiagnosticoProfe() {
+// #/diagnostico/<id> abre esa aula (desde las tarjetas de Modo Aula); sin id, la primera.
+export default function DiagnosticoProfe({ retoId }) {
   const [aulas, setAulas] = useState(null);
   const [selId, setSelId] = useState(null);
   const [alumno, setAlumno] = useState(null);
@@ -175,8 +177,8 @@ export default function DiagnosticoProfe() {
   const cargar = useCallback(async () => {
     const r = await api.aulas();
     setAulas(r.aulas);
-    setSelId((id) => id ?? r.aulas[0]?.id ?? null);
-  }, []);
+    setSelId((id) => id ?? r.aulas.find((a) => String(a.id) === String(retoId))?.id ?? r.aulas[0]?.id ?? null);
+  }, [retoId]);
   useEffect(() => { cargar().catch((e) => setError(e.message)); }, [cargar]);
 
   const expulsar = async () => {

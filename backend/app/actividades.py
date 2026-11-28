@@ -12,6 +12,7 @@ Las respuestas correctas nunca salen al navegador del alumno: se revisan aquí c
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from datetime import date, datetime
 
@@ -30,6 +31,11 @@ class Actividad(Base):
     aula_id: Mapped[int] = mapped_column(ForeignKey("aulas.id", ondelete="CASCADE"), index=True)
     titulo: Mapped[str] = mapped_column(String(80))
     modulo: Mapped[str | None] = mapped_column(String(40), nullable=True)  # suma-resta | multiplicacion | division | fracciones
+    # Una tarea puede juntar varios módulos (p. ej. suma y resta + multiplicación). `modulo` es el primero de la
+    # lista, para las tareas viejas y para quien solo lea un módulo. None = tarea vieja de un solo módulo.
+    modulos: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # Para quién es: None o [] = todo el grupo; si no, solo esos alumnos (p. ej. un refuerzo). Ver `es_para`.
+    alumno_ids: Mapped[list | None] = mapped_column(JSON, nullable=True)
     instrucciones: Mapped[str] = mapped_column(Text, default="")
     material: Mapped[str] = mapped_column(Text, default="")  # texto y enlaces para estudiar
     fecha_limite: Mapped[date | None] = mapped_column(Date, nullable=True)
@@ -59,6 +65,17 @@ def _p(a, op, b, enunciado: str = "") -> dict:
 # Los módulos de las tareas son los mismos del aula (unidades del contenido).
 MODULOS = {"suma-resta": "Suma y resta", "multiplicacion": "Multiplicación", "division": "División",
            "fracciones": "Fracciones"}
+
+
+def modulos_de_actividad(actividad: "Actividad") -> list[str]:
+    """Los módulos de una tarea, en el orden de MODULOS (las viejas solo tienen `modulo`)."""
+    lista = actividad.modulos or ([actividad.modulo] if actividad.modulo else [])
+    return [m for m in MODULOS if m in lista]
+
+
+def nombre_modulos(actividad: "Actividad") -> str:
+    """"Suma y resta + Multiplicación"; "Otras actividades" si no tiene módulo."""
+    return " + ".join(MODULOS[m] for m in modulos_de_actividad(actividad)) or "Otras actividades"
 
 
 def modulo_de(op: dict) -> str:
@@ -147,18 +164,20 @@ def banco() -> list[dict]:
 
 # ---------------- Problemas ----------------
 
-def normalizar_problemas(problemas: list[dict], modulo: str | None = None) -> list[dict]:
+def normalizar_problemas(problemas: list[dict], modulos: str | list[str] | None = None) -> list[dict]:
     """Valida los problemas del profesor. Regresa [{id, a, op, b, enunciado}] o lanza ValueError.
-    Con `modulo`, todos tienen que ser de ese módulo (la tarea se organiza por módulo)."""
+    Con `modulos` (uno o varios), cada problema tiene que ser de alguno de ellos (la tarea se organiza por módulo)."""
+    permitidos = [modulos] if isinstance(modulos, str) else list(modulos or [])
     salida = []
     for i, p in enumerate(problemas, start=1):
         op = operaciones.validar({"a": p.get("a"), "op": p.get("op"), "b": p.get("b"), "c": ""})
         if op is None:
             raise ValueError(f"El problema {i} no se puede revisar con el escáner: usa números naturales o "
                              "fracciones con ×, +, − o ÷ (sin negativos).")
-        if modulo and modulo_de(op) != modulo:
+        if permitidos and modulo_de(op) not in permitidos:
+            nombres = " ni de ".join(MODULOS[m] for m in permitidos)
             raise ValueError(f"El problema {i} ({op['a']} {op['op']} {op['b']}) es de {MODULOS[modulo_de(op)]}, "
-                             f"no de {MODULOS[modulo]}.")
+                             f"no de {nombres}.")
         salida.append({"id": f"p{i}", "a": op["a"], "op": op["op"], "b": op["b"],
                        "enunciado": (p.get("enunciado") or "").strip()[:300]})
     if not salida:
@@ -260,7 +279,7 @@ def para_alumno(actividad: Actividad, av: AvanceActividad | None) -> dict:
         problemas.append({"id": p["id"], "texto": texto_problema(p), "enunciado": p.get("enunciado", ""), "estado": estado})
     return {
         "id": actividad.id, "aula_id": actividad.aula_id, "titulo": actividad.titulo,
-        "modulo": actividad.modulo, "modulo_nombre": MODULOS.get(actividad.modulo or "", "Otras actividades"),
+        "modulo": actividad.modulo, "modulos": modulos_de_actividad(actividad), "modulo_nombre": nombre_modulos(actividad),
         "instrucciones": actividad.instrucciones, "material": actividad.material,
         "fecha_limite": actividad.fecha_limite.isoformat() if actividad.fecha_limite else None,
         "problemas": problemas, "resueltos": sum(1 for x in problemas if x["estado"] == "resuelto"),
@@ -355,6 +374,7 @@ def comprension(db: Session, actividades: list[Actividad], alumno_id: int) -> li
             "problemas": t["intentados"], "a_la_primera": t["primera"], "con_ayuda": t["con_ayuda"],
             "sin_resolver": t["sin_resolver"],
             "error_frecuente": aprendizaje.NOMBRES_ERROR.get(error[0][0], error[0][0]) if error else None,
+            "error_id": error[0][0] if error else None,
             "le_ha_funcionado": [f"{aprendizaje.NOMBRES_REPRESENTACION.get(k, k)} (le ayudó {r['ayudo']} de "
                                  f"{r['usada']} {'vez' if r['usada'] == 1 else 'veces'})" for k, r in funciono[:2]],
         })
@@ -363,8 +383,9 @@ def comprension(db: Session, actividades: list[Actividad], alumno_id: int) -> li
     return sorted(salida, key=lambda x: (orden[x["categoria"]], modulos.index(x["concepto"])))
 
 
-def resumen_alumno(db: Session, actividades: list[Actividad], alumno_id: int) -> dict:
-    """Para el panel del profesor: cómo va con SUS tareas (nada del Mapa). Solo conteos."""
+def resumen_alumno(db: Session, actividades: list[Actividad], alumno_id: int, max_errores: int | None = 3) -> dict:
+    """Para el panel del profesor: cómo va con SUS tareas (nada del Mapa). Solo conteos.
+    `max_errores=None` regresa todos sus errores (para juntar los del grupo)."""
     r = {"tareas": len(actividades), "entregadas": 0, "ejercicios": 0, "escaneados": 0, "a_la_primera": 0,
          "con_ayuda": 0, "sin_corregir": 0, "errores": Counter()}
     for act in actividades:
@@ -386,10 +407,159 @@ def resumen_alumno(db: Session, actividades: list[Actividad], alumno_id: int) ->
                 if not i.get("correcto") and i.get("tipo_error"):
                     r["errores"][i["tipo_error"]] += 1
     errores = r.pop("errores")
-    r["errores"] = [{"id": k, "texto": aprendizaje.NOMBRES_ERROR.get(k, k), "veces": n} for k, n in errores.most_common(3)]
+    r["errores"] = [{"id": k, "texto": aprendizaje.NOMBRES_ERROR.get(k, k), "veces": n} for k, n in errores.most_common(max_errores)]
     return r
 
 
 def actividades_de_aula(db: Session, aula_id: int) -> list[Actividad]:
     return list(db.scalars(select(Actividad).where(Actividad.aula_id == aula_id).order_by(Actividad.creado.desc())))
+
+
+# ---------------- Para quién es cada tarea ----------------
+
+def es_para(actividad: Actividad, alumno_id: int) -> bool:
+    """None o [] = todo el grupo; si no, solo los alumnos de la lista (p. ej. un refuerzo)."""
+    return not actividad.alumno_ids or alumno_id in actividad.alumno_ids
+
+
+def actividades_de(actividades: list[Actividad], alumno_id: int) -> list[Actividad]:
+    return [a for a in actividades if es_para(a, alumno_id)]
+
+
+# ---------------- Avance del aula (panel del profesor) ----------------
+# Todo sale de las TAREAS del aula (AvanceActividad), nunca del Mapa. Solo conteos y etiquetas; las decide el código.
+
+# Umbrales de los avisos "Necesitan atención" (ajústalos aquí).
+REPITE_ERROR_MIN = 3        # el mismo error en N escaneos o más
+AYUDA_PROPORCION = 0.6      # resolvió con ayuda de Mix más de esta parte de lo que resolvió…
+AYUDA_MIN_RESUELTOS = 3     # …con al menos N problemas resueltos
+DIAS_SIN_ACTIVIDAD = 7      # días sin escanear ni entregar sus tareas
+PROBLEMAS_REFUERZO = 4      # problemas del banco que se sugieren al asignar un refuerzo
+
+ESTADOS = ("nuevo", "dificultad", "comprende", "domina")  # nuevo = todavía no intenta problemas de ese módulo
+
+
+def clave_grado(nivel: str | None) -> str | None:
+    """"Primaria • 5°" → "P5" (la clave del banco)."""
+    m = re.match(r"^(Primaria|Secundaria)\s*•\s*(\d)", nivel or "")
+    return f"{m[1][0]}{m[2]}" if m else None
+
+
+def problemas_sugeridos(modulo: str, nivel: str | None, cuantos: int = PROBLEMAS_REFUERZO) -> list[dict]:
+    """Del banco: los primeros de ese módulo en el grado del aula; si no hay, del grado más cercano que tenga."""
+    claves = list(BANCO)
+    propia = clave_grado(nivel)
+    inicio = claves.index(propia) if propia in claves else 0
+    for clave in sorted(claves, key=lambda c: (abs(claves.index(c) - inicio), claves.index(c) > inicio)):
+        de_modulo = [p for p in BANCO[clave]["problemas"] if modulo_de(operaciones.validar({**p, "c": ""})) == modulo]
+        if de_modulo:
+            return [{"a": str(p["a"]), "op": p["op"], "b": str(p["b"]), "enunciado": p.get("enunciado", "")}
+                    for p in de_modulo[:cuantos]]
+    return []
+
+
+def _dia(x: datetime | date) -> date:
+    return x.date() if isinstance(x, datetime) else x
+
+
+def avisos_de(db: Session, suyas: list[Actividad], alumno_id: int, resumen: dict, unido: datetime | None,
+              hoy: date) -> list[dict]:
+    """Por qué necesita atención, con un motivo concreto. `resumen` es resumen_alumno(…, max_errores=None)."""
+    avisos = []
+    if resumen["errores"] and resumen["errores"][0]["veces"] >= REPITE_ERROR_MIN:
+        e = resumen["errores"][0]
+        avisos.append({"tipo": "repite_error", "texto": f"Repite: {e['texto']} ({e['veces']} veces)", "error_id": e["id"]})
+    avances = {a.id: db.get(AvanceActividad, (alumno_id, a.id)) for a in suyas}
+    vencidas = sum(1 for a in suyas if a.fecha_limite and a.fecha_limite < hoy
+                   and not (avances[a.id] and avances[a.id].entregada))
+    if vencidas:
+        avisos.append({"tipo": "vencidas", "texto": f"{vencidas} tarea{'s' if vencidas > 1 else ''} vencida"
+                       f"{'s' if vencidas > 1 else ''} sin entregar", "cuantas": vencidas})
+    resueltos = resumen["a_la_primera"] + resumen["con_ayuda"]
+    if resueltos >= AYUDA_MIN_RESUELTOS and resumen["con_ayuda"] > AYUDA_PROPORCION * resueltos:
+        avisos.append({"tipo": "mucha_ayuda", "texto": f"Usa la ayuda de Mix en {resumen['con_ayuda']} de {resueltos} problemas resueltos"})
+    if suyas:  # la última vez que escaneó o entregó una tarea; si nunca, desde que entró al aula
+        fechas = [_dia(av.actualizado) for av in avances.values() if av and av.actualizado]
+        ultima = max(fechas) if fechas else (_dia(unido) if unido else None)
+        if ultima and (hoy - ultima).days >= DIAS_SIN_ACTIVIDAD:
+            dias = (hoy - ultima).days
+            avisos.append({"tipo": "sin_actividad", "texto": f"Lleva {dias} días sin trabajar en sus tareas", "dias": dias})
+    return avisos
+
+
+def avance_aula(db: Session, aula, alumnos: list, unidos: dict[int, datetime], hoy: date) -> dict:
+    """Todo el panel "Avance" en una llamada: semáforo alumnos × módulos, gráficas del grupo, avisos y grupos de
+    refuerzo. `alumnos` ya viene en orden alfabético (rutas.aulas.activos); nada se ordena por resultado."""
+    actividades = actividades_de_aula(db, aula.id)
+    del_aula = {m.unidad_id for m in aula.modulos}
+    filas, usados, errores_grupo = [], set(), {}
+    for al in alumnos:
+        suyas = actividades_de(actividades, al.id)
+        temas = {t["concepto"]: t for t in comprension(db, suyas, al.id)}
+        usados |= set(temas)
+        resumen = resumen_alumno(db, suyas, al.id, max_errores=None)
+        for e in resumen["errores"]:
+            g = errores_grupo.setdefault(e["id"], {"id": e["id"], "texto": e["texto"], "veces": 0, "alumnos": 0})
+            g["veces"] += e["veces"]
+            g["alumnos"] += 1
+        filas.append({"al": al, "temas": temas, "resumen": resumen,
+                      "avisos": avisos_de(db, suyas, al.id, resumen, unidos.get(al.id), hoy)})
+
+    en_tareas = {m for a in actividades for m in modulos_de_actividad(a)}
+    columnas = [m for m in MODULOS if m in del_aula or m in usados or m in en_tareas] or list(MODULOS)
+
+    salida_alumnos = []
+    for f in filas:
+        celdas = {}
+        for m in columnas:
+            t = f["temas"].get(m)
+            celdas[m] = ({"estado": "nuevo", "frase": "Todavía no lo practica", "problemas": 0, "a_la_primera": 0,
+                          "con_ayuda": 0, "sin_resolver": 0, "error_frecuente": None, "error_id": None,
+                          "le_ha_funcionado": []} if t is None else
+                         {"estado": t["categoria"], **{k: t[k] for k in ("frase", "problemas", "a_la_primera", "con_ayuda",
+                                                                          "sin_resolver", "error_frecuente", "error_id",
+                                                                          "le_ha_funcionado")}})
+        r = f["resumen"]
+        salida_alumnos.append({"id": f["al"].id, "apodo": f["al"].apodo, "usuario": f["al"].usuario, "modulos": celdas,
+                               "resumen": {**r, "errores": r["errores"][:3]}, "avisos": f["avisos"]})
+
+    por_modulo = []
+    for m in columnas:
+        cuenta = Counter(a["modulos"][m]["estado"] for a in salida_alumnos)
+        por_modulo.append({"modulo": m, "nombre": MODULOS[m], **{e: cuenta.get(e, 0) for e in ESTADOS}})
+    con_problemas = [{"modulo": m, "nombre": MODULOS[m],
+                      "alumnos": [{"id": a["id"], "apodo": a["apodo"]} for a in salida_alumnos
+                                  if a["modulos"][m]["estado"] == "dificultad"]} for m in columnas]
+
+    # Grupos para "Asignar refuerzo": por error frecuente en un módulo (si todavía no lo domina) y por módulo en rojo.
+    grupos = []
+    for m in columnas:
+        por_error: dict[str, list] = {}
+        for a in salida_alumnos:
+            c = a["modulos"][m]
+            if c["error_id"] and c["estado"] in ("dificultad", "comprende"):
+                por_error.setdefault(c["error_id"], []).append(a)
+        sugeridos = problemas_sugeridos(m, aula.nivel)
+        for error_id, quienes in sorted(por_error.items(), key=lambda x: aprendizaje.NOMBRES_ERROR.get(x[0], x[0])):
+            grupos.append({"id": f"error:{m}:{error_id}", "tipo": "error", "modulo": m, "modulo_nombre": MODULOS[m],
+                           "error_id": error_id, "error": aprendizaje.NOMBRES_ERROR.get(error_id, error_id),
+                           "alumnos": [{"id": a["id"], "apodo": a["apodo"]} for a in quienes],
+                           "titulo_sugerido": f"Refuerzo: {MODULOS[m].lower()}", "problemas": sugeridos})
+        rojos = [a for a in salida_alumnos if a["modulos"][m]["estado"] == "dificultad"]
+        if rojos:
+            grupos.append({"id": f"modulo:{m}", "tipo": "modulo", "modulo": m, "modulo_nombre": MODULOS[m],
+                           "error_id": None, "error": None, "alumnos": [{"id": a["id"], "apodo": a["apodo"]} for a in rojos],
+                           "titulo_sugerido": f"Refuerzo: {MODULOS[m].lower()}", "problemas": sugeridos})
+
+    return {
+        "aula": {"id": aula.id, "nombre": aula.nombre, "nivel": aula.nivel},
+        "modulos": [{"id": m, "nombre": MODULOS[m]} for m in columnas],
+        "alumnos": salida_alumnos,
+        "grupo": {"por_modulo": por_modulo, "con_problemas": con_problemas,
+                  "errores_comunes": sorted(errores_grupo.values(), key=lambda g: (-g["alumnos"], -g["veces"], g["texto"]))[:5]},
+        "atencion": [{"id": a["id"], "apodo": a["apodo"], "avisos": a["avisos"]} for a in salida_alumnos if a["avisos"]],
+        "grupos_refuerzo": grupos,
+        "umbrales": {"repite_error_min": REPITE_ERROR_MIN, "ayuda_proporcion": AYUDA_PROPORCION,
+                     "ayuda_min_resueltos": AYUDA_MIN_RESUELTOS, "dias_sin_actividad": DIAS_SIN_ACTIVIDAD},
+    }
 

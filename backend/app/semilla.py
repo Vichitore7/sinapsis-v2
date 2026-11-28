@@ -97,8 +97,62 @@ def crear_demo(db: Session) -> None:
         if a.usuario in respuestas and not db.get(Diagnostico, a.id):
             r = diagnostico.calificar(respuestas[a.usuario])
             db.add(Diagnostico(alumno_id=a.id, resultados=r, aciertos=sum(r.values()), total=len(r)))
+    _tareas_demo(db, aula, {a.usuario: a for a in alumnos})
     db.commit()
     print(f"Demo listo. Profesor: profe_demo · Alumnos: luna_demo, teo_demo, sol_demo · Contraseña: selva123 · Código del aula: {aula.codigo}")
+
+
+def _tareas_demo(db: Session, aula: Aula, alumnos: dict[str, Usuario]) -> None:
+    """Tres tareas con resultados distintos por módulo, para ver colores variados en el panel "Avance" del profesor.
+    Solo se crean si el aula todavía no tiene tareas (se puede correr varias veces)."""
+    from datetime import date, timedelta
+
+    from .actividades import Actividad, AvanceActividad, normalizar_problemas
+    from .modelos import ahora
+
+    if db.scalar(select(Actividad.id).where(Actividad.aula_id == aula.id)):
+        return
+    bien = lambda c: {"c": str(c), "residuo": "", "correcto": True, "tipo_error": None}  # noqa: E731
+    mal = lambda c, t: {"c": str(c), "residuo": "", "correcto": False, "tipo_error": t}  # noqa: E731
+    a_la_primera = lambda c: {"intentos": [bien(c)], "resuelto": True, "con_ayuda": False}  # noqa: E731
+    con_ayuda = lambda m, t, c: {"intentos": [mal(m, t), bien(c)], "resuelto": True, "con_ayuda": True}  # noqa: E731
+    sin_corregir = lambda *ms: {"intentos": [mal(m, t) for m, t in ms], "resuelto": False, "con_ayuda": False}  # noqa: E731
+
+    tareas = [
+        ("Multiplicación · 5.º de primaria", "multiplicacion", None,
+         [(6, "×", 7), (8, "×", 3), (9, "×", 4)], {
+             "teo_demo": [a_la_primera(42), a_la_primera(24), a_la_primera(36)],  # verde
+             "luna_demo": [sin_corregir((13, "sumo"), (13, "sumo"), (13, "sumo")), a_la_primera(24),
+                           con_ayuda(13, "sumo", 36)],  # amarillo y repite "sumó en lugar de multiplicar"
+             "sol_demo": [con_ayuda(43, "calculo", 42), con_ayuda(25, "calculo", 24), con_ayuda(37, "calculo", 36)],
+         }),
+        ("División · 5.º de primaria", "division", date.today() - timedelta(days=3),  # ya venció
+         [(24, "÷", 6), (35, "÷", 7), (48, "÷", 8)], {
+             "teo_demo": [con_ayuda(5, "cociente", 4), con_ayuda(4, "cociente", 5), con_ayuda(7, "cociente", 6)],
+             "sol_demo": [sin_corregir((144, "multiplico")), sin_corregir((245, "multiplico"))],  # rojo
+         }),
+        ("Fracciones · 5.º de primaria", "fracciones", None,
+         [("1/4", "+", "2/4"), ("1/5", "+", "2/5")], {
+             "luna_demo": [sin_corregir(("3/8", "sumo_denominadores"), ("3/8", "sumo_denominadores")),
+                           sin_corregir(("3/10", "sumo_denominadores"))],  # rojo
+             "sol_demo": [a_la_primera("3/4")],
+         }),
+    ]
+    hace_rato = ahora() - timedelta(days=9)  # Sol lleva más de una semana sin trabajar en sus tareas
+    for titulo, modulo, limite, ops, avances in tareas:
+        problemas = normalizar_problemas([{"a": a, "op": o, "b": b} for a, o, b in ops], [modulo])
+        t = Actividad(aula_id=aula.id, titulo=titulo, modulo=modulo, modulos=[modulo], fecha_limite=limite,
+                      instrucciones="Resuélvelos en tu cuaderno y escanéalos.", material="", problemas=problemas)
+        db.add(t)
+        db.flush()
+        for usuario, estados in avances.items():
+            al = alumnos[usuario]
+            completa = len(estados) == len(problemas)
+            db.add(AvanceActividad(
+                alumno_id=al.id, actividad_id=t.id,
+                problemas={p["id"]: e for p, e in zip(problemas, estados)},
+                entregada=ahora() if completa and usuario == "teo_demo" and limite is None else None,
+                actualizado=hace_rato if usuario == "sol_demo" else ahora()))
 
 
 def main() -> None:
