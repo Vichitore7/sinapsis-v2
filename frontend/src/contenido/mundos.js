@@ -30,6 +30,12 @@ export const TRAJES = {
   // Rumbo a la zona maya (Yucatán): premio fijo del examen del Mundo 5 (trajes típicos).
   'maya-guayabera': { nombre: 'Yucatán: guayabera y sombrero de jipi', origen: 'Constancia Mundo 5', detalle: 'Sombrero de jipi, guayabera blanca, paliacate rojo, pantalón blanco y alpargatas.' },
   'maya-hipil': { nombre: 'Yucatán: hipil bordado y flores', origen: 'Constancia Mundo 5', detalle: 'Flores en el cabello, hipil blanco bordado de flores de colores, holán coral y alpargatas.' },
+  // Trajes especiales: profesiones y el homenaje a Homero Gómez González, defensor del bosque de la mariposa monarca.
+  matematicas: { nombre: 'Matemáticas: lentes y escuadra', origen: 'Traje especial', detalle: 'Lentes, lápiz, suéter con signos de suma, resta, multiplicación y división, y escuadra.' },
+  astronauta: { nombre: 'Astronauta: casco y traje espacial', origen: 'Traje especial', detalle: 'Casco de vidrio con antena, traje blanco con panel de botones, guantes y botas.' },
+  ingenieria: { nombre: 'Ingeniería: casco y chaleco', origen: 'Traje especial', detalle: 'Casco amarillo, chaleco naranja con franjas reflejantes, botas y llave de tuercas.' },
+  medicina: { nombre: 'Medicina: bata y estetoscopio', origen: 'Traje especial', detalle: 'Espejo en la frente, bata blanca, estetoscopio y zapatos blancos.' },
+  'guardian-monarca': { nombre: 'Guardián de la mariposa monarca', origen: 'Traje especial', detalle: 'Homenaje a Homero Gómez González, defensor del bosque de la monarca en Michoacán: sombrero con mariposas, chaleco verde de bosque y alas de monarca.' },
   // Subculturas de la CDMX: premio del examen general del Mundo 1 (2 al azar, de estilos distintos).
   // Los nombres dicen cómo se ve el traje; cualquiera puede usar cualquiera.
   ...Object.fromEntries([

@@ -2,7 +2,7 @@
 // Estilo sticker: borde blanco grueso + sombra sólida.
 // Evolución: las branquias ganan un color nuevo por cada mundo superado.
 // Accesorios: stickers ganados ('mochila', 'bufanda', ...).
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { SUBCULTURAS } from './TrajesSubculturas.jsx';
 
 const COLORES_BRANQUIAS = ['var(--magia)', 'var(--selva)', 'var(--pista)', 'var(--sol)'];
@@ -12,15 +12,54 @@ const BRANQUIAS = [
   { cx: 162, cy: 70, rot: 35 }, { cx: 170, cy: 92, rot: 5 }, { cx: 164, cy: 114, rot: -28, rx: 22 },
 ];
 
+/** Cada branquia va en su propio grupo para que se meza desde la cabeza (sin pisar su rotate). */
+function Branquia({ b, i, ...props }) {
+  const base = b.cx < 100 ? b.cx + 18 : b.cx - 18;
+  return (
+    <g className="aj-branquia" style={{ transformOrigin: `${base}px ${b.cy}px`, animationDelay: `${-(i % 3) * 0.7}s` }}>
+      <ellipse cx={b.cx} cy={b.cy} rx={b.rx || 24} ry="9" transform={`rotate(${b.rot} ${b.cx} ${b.cy})`} {...props} />
+    </g>
+  );
+}
+
 const LINEA = { fill: 'none', stroke: 'var(--tinta)', strokeWidth: 3, strokeLinecap: 'round' };
 const TINTA = { fill: 'var(--tinta)' };
 
+// Los ojos abiertos van en .aj-ojos para que Mix parpadee en la habitación (ver habitacion.css).
+const OJOS = { transformOrigin: '100px 100px' };
+
 function Cara({ estado }) {
+  if (estado === 'comiendo') {
+    return (
+      <>
+        <path d="M69 100 Q78 92 87 100" style={LINEA} /><path d="M113 100 Q122 92 131 100" style={LINEA} />
+        <ellipse className="aj-boca" cx="100" cy="122" rx="9" ry="8" style={{ ...TINTA, transformOrigin: '100px 116px' }} />
+      </>
+    );
+  }
+  if (estado === 'contento') {
+    return (
+      <>
+        <path d="M69 102 Q78 92 87 102" style={LINEA} /><path d="M113 102 Q122 92 131 102" style={LINEA} />
+        <path d="M88 118 Q100 128 112 118" style={LINEA} />
+      </>
+    );
+  }
+  if (estado === 'bostezo') {
+    return (
+      <>
+        <path d="M69 102 Q78 108 87 102" style={LINEA} /><path d="M113 102 Q122 108 131 102" style={LINEA} />
+        <ellipse cx="100" cy="124" rx="8" ry="11" style={TINTA} />
+      </>
+    );
+  }
   if (estado === 'curioso') {
     return (
       <>
-        <circle cx="78" cy="102" r="7" style={TINTA} /><circle cx="122" cy="100" r="9" style={TINTA} />
-        <circle cx="81" cy="99" r="2.6" fill="var(--superficie)" /><circle cx="125" cy="97" r="3" fill="var(--superficie)" />
+        <g className="aj-ojos" style={OJOS}>
+          <circle cx="78" cy="102" r="7" style={TINTA} /><circle cx="122" cy="100" r="9" style={TINTA} />
+          <circle cx="81" cy="99" r="2.6" fill="var(--superficie)" /><circle cx="125" cy="97" r="3" fill="var(--superficie)" />
+        </g>
         <path d="M112 82 Q122 74 134 80" style={LINEA} />
         <ellipse cx="100" cy="124" rx="6" ry="7" style={TINTA} />
       </>
@@ -44,8 +83,10 @@ function Cara({ estado }) {
   }
   return (
     <>
-      <circle cx="78" cy="100" r="8" style={TINTA} /><circle cx="122" cy="100" r="8" style={TINTA} />
-      <circle cx="81" cy="97" r="2.8" fill="var(--superficie)" /><circle cx="125" cy="97" r="2.8" fill="var(--superficie)" />
+      <g className="aj-ojos" style={OJOS}>
+        <circle cx="78" cy="100" r="8" style={TINTA} /><circle cx="122" cy="100" r="8" style={TINTA} />
+        <circle cx="81" cy="97" r="2.8" fill="var(--superficie)" /><circle cx="125" cy="97" r="2.8" fill="var(--superficie)" />
+      </g>
       <path d="M86 118 Q100 132 114 118" style={LINEA} />
     </>
   );
@@ -71,7 +112,7 @@ function Extra({ estado }) {
   if (estado === 'dormido') {
     return (
       <g fontFamily="var(--font-display)" fontWeight="800" fill="var(--tinta-suave)">
-        <text x="160" y="46" fontSize="26">z</text><text x="178" y="26" fontSize="18">z</text>
+        <text className="aj-z" x="160" y="46" fontSize="26">z</text><text className="aj-z aj-z-2" x="178" y="26" fontSize="18">z</text>
       </g>
     );
   }
@@ -227,10 +268,13 @@ function Tocado({ traje }) {
   return null;
 }
 
+// vivo: respira, parpadea y mece las branquias (solo en la habitación; las animaciones están en habitacion.css).
 // cabeza: solo la cabecita (logo del inicio de sesión y saludos de Mix).
 // traje: 'trajinero' | 'trajinera' | null (regalo de bienvenida, se elige en Perfil > Vestir a Mix).
-export default function Ajolote({ estado = 'feliz', tamano = 140, mundosSuperados = 0, accesorios = [], etiqueta, cabeza = false, traje = null }) {
+export default function Ajolote({ estado = 'feliz', tamano = 140, mundosSuperados = 0, accesorios = [], etiqueta, cabeza = false, traje = null, vivo = false }) {
   const recorte = `cuerpo-${useId().replace(/:/g, '')}`;
+  // Cada Mix parpadea a su ritmo (entre 3 y 6 s) para que no se vea mecánico.
+  const [parpadeo] = useState(() => `${(3 + Math.random() * 3).toFixed(2)}s`);
   const brilla = estado === 'celebrando';
   const colorBranquia = (i) => {
     if (brilla) return 'var(--sol)';
@@ -243,9 +287,7 @@ export default function Ajolote({ estado = 'feliz', tamano = 140, mundosSuperado
 
   const formas = (
     <>
-      {BRANQUIAS.map((b, i) => (
-        <ellipse key={i} cx={b.cx} cy={b.cy} rx={b.rx || 24} ry="9" transform={`rotate(${b.rot} ${b.cx} ${b.cy})`} />
-      ))}
+      {BRANQUIAS.map((b, i) => <Branquia key={i} b={b} i={i} />)}
       {!cabeza && <><ellipse cx="72" cy="176" rx="14" ry="8" /><ellipse cx="128" cy="176" rx="14" ry="8" />
       <ellipse cx="100" cy="152" rx="36" ry="26" /></>}<ellipse cx="100" cy="100" rx="62" ry="52" />
       {traje ? <SiluetaTraje traje={traje} cabeza={cabeza} />
@@ -255,13 +297,15 @@ export default function Ajolote({ estado = 'feliz', tamano = 140, mundosSuperado
 
   return (
     <svg
-      className={`ajolote ajolote-${estado}`}
+      className={`ajolote ajolote-${estado}${vivo ? ' ajolote-vivo' : ''}`}
       viewBox={cabeza ? '4 10 192 154' : '0 0 200 200'}
       width={tamano}
       height={tamano}
+      style={vivo ? { '--parpadeo': parpadeo } : undefined}
       role="img"
       aria-label={etiquetaFinal}
     >
+      <g className="aj-respira">
       {/* Borde blanco de sticker */}
       <g fill="var(--superficie)" stroke="var(--superficie)" strokeWidth="16" strokeLinejoin="round">{formas}</g>
 
@@ -274,13 +318,7 @@ export default function Ajolote({ estado = 'feliz', tamano = 140, mundosSuperado
 
       {!cabeza && <Herramienta traje={traje} />}
 
-      {BRANQUIAS.map((b, i) => (
-        <ellipse
-          key={i} cx={b.cx} cy={b.cy} rx={b.rx || 24} ry="9"
-          transform={`rotate(${b.rot} ${b.cx} ${b.cy})`}
-          fill={colorBranquia(i)} stroke="var(--tinta)" strokeWidth="2.5"
-        />
-      ))}
+      {BRANQUIAS.map((b, i) => <Branquia key={i} b={b} i={i} fill={colorBranquia(i)} stroke="var(--tinta)" strokeWidth="2.5" />)}
       {!cabeza && (
         <>
           <defs><clipPath id={recorte}><ellipse cx="100" cy="152" rx="36" ry="26" /></clipPath></defs>
@@ -323,6 +361,7 @@ export default function Ajolote({ estado = 'feliz', tamano = 140, mundosSuperado
         </g>
       )}
       <Extra estado={estado} />
+      </g>
     </svg>
   );
 }

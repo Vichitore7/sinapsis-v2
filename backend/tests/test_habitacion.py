@@ -13,7 +13,8 @@ def test_habitacion_autenticacion_y_aislamiento(cliente, nuevo_cliente):
     assert cliente.get('/api/habitacion').status_code == 401
     registrar(cliente)
     d = cliente.get('/api/habitacion').json()
-    assert len(d['catalogo']['stickers']) == 18
+    assert len(d['catalogo']['stickers']) == 68 and len(d['catalogo']['habitaciones']) == 6
+    assert d['fondo'] == 'acuario' and d['fondos'] == ['acuario']
     assert set(d['inventario']) == {'cama', 'tapete', 'alga'}
     assert len(d['objetos']) == 3 and d['revision'] == 0
     assert cliente.get('/api/habitacion').headers['cache-control'] == 'no-store'
@@ -169,3 +170,118 @@ def test_tienda_conserva_inventario_previo(cliente):
     assert 'tesoro' in r.json()['inventario']
     objetos = d['objetos'] + [{'stickerId':'tesoro','x':480,'y':470}]
     assert cliente.put('/api/habitacion',json={'revision':0,'objetos':objetos}).status_code==200
+
+
+def _dar_estrellas(cliente, n):
+    from app.db import get_db
+    from app.main import app
+    from app.modelos import EstadoJuego
+    uid = cliente.get('/api/auth/yo').json()['usuario']['id']
+    gen = app.dependency_overrides[get_db]()
+    db = next(gen)
+    try:
+        db.get(EstadoJuego, uid).estrellas = n
+        db.commit()
+    finally:
+        gen.close()
+
+
+def test_catalogo_de_habitaciones_coherente():
+    import json
+    from pathlib import Path
+    from app.rutas.habitacion import CATALOGO, HABITACIONES, CAMAS
+    raiz = Path(__file__).resolve().parents[2] / 'frontend' / 'public' / 'habitacion'
+    assert json.loads((raiz / 'catalogo.json').read_text(encoding='utf-8')) == CATALOGO
+    assert len({s['id'] for s in CATALOGO['stickers']}) == len(CATALOGO['stickers'])
+    for s in CATALOGO['stickers']:
+        assert len(s['id']) <= 30 and s['habitacion'] in HABITACIONES
+        assert (raiz / s['imagen']).is_file() and (raiz / 'noche' / s['imagen']).is_file(), s['id']
+        if s['habitacion'] != 'acuario':
+            assert s['precio'] > 0  # los de precio 0 se regalan al crear la cuenta
+    for h in HABITACIONES.values():
+        assert (raiz / h['imagen']).is_file() and (raiz / 'noche' / h['imagen']).is_file()
+        assert sum(1 for s in CATALOGO['stickers'] if s['habitacion'] == h['id']) >= 10
+        for amp in CATALOGO['ampliaciones']:
+            ruta = h['imagen'].replace('.svg', f"{amp['sufijo']}.svg")
+            assert (raiz / ruta).is_file() and (raiz / 'noche' / ruta).is_file(), ruta
+            assert f'viewBox="0 0 {amp["escenario"]["ancho"]} {amp["escenario"]["alto"]}"' in (raiz / ruta).read_text(encoding='utf-8')
+    assert CAMAS == {'cama'} | {f'{h}-cama' for h in HABITACIONES if h != 'acuario'}
+
+
+def test_comprar_y_cambiar_habitacion(cliente):
+    registrar(cliente)
+    d = cliente.get('/api/habitacion').json()
+    def guardar(rev, fondo, objetos=None):
+        return cliente.put('/api/habitacion', json={'revision': rev, 'objetos': d['objetos'] if objetos is None else objetos, 'fondo': fondo})
+    assert guardar(0, 'bosque').status_code == 422  # todavía no la tiene
+    assert guardar(0, 'castillo').status_code == 422
+    assert cliente.post('/api/habitacion/fondos/compras', json={'fondoId': 'castillo'}).status_code == 404
+    r = cliente.post('/api/habitacion/fondos/compras', json={'fondoId': 'bosque'})
+    assert r.status_code == 409 and 'estrellas' in r.json()['error']
+    _dar_estrellas(cliente, 100)
+    r = cliente.post('/api/habitacion/fondos/compras', json={'fondoId': 'bosque'})
+    assert r.status_code == 200, r.text
+    assert r.json()['fondos'] == ['acuario', 'bosque'] and r.json()['fondo'] == 'acuario'
+    assert r.json()['estado']['estrellas'] == 85
+    # reintento: no cobra dos veces
+    assert cliente.post('/api/habitacion/fondos/compras', json={'fondoId': 'bosque'}).json()['estado']['estrellas'] == 85
+    # las habitaciones con trajinera piden superarla
+    r = cliente.post('/api/habitacion/fondos/compras', json={'fondoId': 'desierto'})
+    assert r.status_code == 409 and 'trajinera 3' in r.json()['error']
+    r = guardar(0, 'bosque')
+    assert r.status_code == 200 and r.json()['fondo'] == 'bosque' and r.json()['revision'] == 1
+    assert cliente.get('/api/habitacion').json()['fondo'] == 'bosque'
+    # sin fondo en el guardado se queda la habitación actual
+    r = cliente.put('/api/habitacion', json={'revision': 1, 'objetos': d['objetos']})
+    assert r.status_code == 200 and r.json()['fondo'] == 'bosque'
+
+
+def test_stickers_nuevos_y_cama_de_otra_habitacion(cliente):
+    registrar(cliente)
+    d = cliente.get('/api/habitacion').json()
+    _dar_estrellas(cliente, 100)
+    r = cliente.post('/api/habitacion/compras', json={'stickerId': 'bosque-cama'})
+    assert r.status_code == 200 and 'bosque-cama' in r.json()['inventario']
+    assert cliente.post('/api/habitacion/compras', json={'stickerId': 'nevado-chimenea'}).status_code == 409  # trajinera 12
+    sin_cama = [o for o in d['objetos'] if o['stickerId'] != 'cama']
+    r = cliente.put('/api/habitacion', json={'revision': 0, 'objetos': sin_cama + [{'stickerId': 'bosque-cama', 'x': 300, 'y': 450}]})
+    assert r.status_code == 200, r.text
+    # la cama del bosque también sirve para dormir
+    r = cliente.post('/api/mascota/cuidar', json={'accion': 'descansar'})
+    assert r.status_code == 200, r.text
+    assert r.json()['mascota']['dormido'] is True
+
+
+def test_ampliar_cuarto(cliente):
+    from app.rutas.habitacion import AMPLIACIONES, dentro
+    registrar(cliente)
+    d = cliente.get('/api/habitacion').json()
+    assert d['ampliacion'] == 0 and len(d['catalogo']['ampliaciones']) == 3
+    comprar = lambda n: cliente.post('/api/habitacion/ampliaciones/compras', json={'nivel': n})
+    assert comprar(2).status_code == 409  # hay que ir en orden
+    assert comprar(3).status_code == 422
+    r = comprar(1)
+    assert r.status_code == 409 and 'estrellas' in r.json()['error']
+    _dar_estrellas(cliente, 100)
+    r = comprar(1)
+    assert r.status_code == 200, r.text
+    m = r.json()
+    assert m['ampliacion'] == 1 and m['estado']['estrellas'] == 70 and m['revision'] == 1
+    # lo que estaba puesto se recorre con la esquina del fondo y sigue en su superficie
+    dx = AMPLIACIONES[1]['escenario']['suelo'][1][0] - AMPLIACIONES[0]['escenario']['suelo'][1][0]
+    assert [(o['x'] - dx, o['y']) for o in m['objetos']] == [(o['x'], o['y']) for o in d['objetos']]
+    esc = AMPLIACIONES[1]['escenario']
+    assert all(dentro(o['x'], o['y'], esc['suelo']) for o in m['objetos'])
+    assert comprar(1).json()['estado']['estrellas'] == 70  # reintento sin cobrar
+    # en el cuarto mediano se puede poner algo más allá de la orilla del cuarto normal
+    lejos = {'stickerId': 'cama', 'x': 1000, 'y': 525}
+    assert cliente.put('/api/habitacion', json={'revision': 1, 'objetos': [lejos]}).status_code == 200
+    # el grande pide la trajinera 6
+    r = comprar(2)
+    assert r.status_code == 409 and 'trajinera 6' in r.json()['error']
+
+
+def test_cuarto_normal_rechaza_fuera_de_su_piso(cliente):
+    registrar(cliente)
+    cliente.get('/api/habitacion')
+    assert cliente.put('/api/habitacion', json={'revision': 0, 'objetos': [{'stickerId': 'cama', 'x': 1000, 'y': 525}]}).status_code == 422

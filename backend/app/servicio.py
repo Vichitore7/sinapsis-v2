@@ -292,9 +292,9 @@ def cuidar(db: Session, alumno: Usuario, accion: str) -> dict:
         raise HTTPException(409, f"Espera {restante} segundos para repetir este cuidado.")
     if accion == "descansar":
         # La cama debe estar colocada en la habitación persistida.
-        from .rutas.habitacion import inicializar
+        from .rutas.habitacion import hay_cama, inicializar
         h = inicializar(db, alumno)
-        if not any(o["stickerId"] == "cama" for o in h.objetos):
+        if not hay_cama(h.objetos):
             raise HTTPException(409, "Coloca y guarda la cama antes de dormir.")
         m.dormido = True
     else:

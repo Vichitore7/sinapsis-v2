@@ -96,12 +96,22 @@ export function SeccionMedallas({ estado, mundos }) {
  * Stickers especiales (temáticos): se ven y se le ponen a Mix aquí, en el Perfil.
  * Los stickers normales de los mundos se equipan en la Mochila.
  */
+/** Cómo se gana un traje que todavía no tiene (sin decir cuál es). */
+function pista(origen) {
+  const mundo = origen.match(/Mundo (\d+)/);
+  if (mundo) return `Termina el examen del Mundo ${mundo[1]} para descubrirlo.`;
+  if (origen === 'Inicio de sesión') return 'Es un regalo de bienvenida.';
+  return 'Un traje especial que pronto podrás ganar.';
+}
+
 function StickersEspeciales() {
   const { estado, aplicarServidor } = useJuego();
   const [guardando, setGuardando] = useState(null);
   const [error, setError] = useState(null);
   const kiko = estado.nombreAjolote;
   const especiales = estado.trajes.filter((id) => TRAJES[id]).map((id) => ({ id, ...TRAJES[id] }));
+  // Los que todavía no gana se ven como sombra negra: un adelanto sin decir cuál es.
+  const secretos = Object.entries(TRAJES).filter(([id]) => !estado.trajes.includes(id)).map(([id, t]) => ({ id, ...t }));
   const puesto = estado.traje ? TRAJES[estado.traje] : null;
 
   const ponerse = async (traje) => {
@@ -121,9 +131,9 @@ function StickersEspeciales() {
       <div className="fila-entre" style={{ marginBottom: 12 }}>
         <div>
           <h3 className="t-md" style={{ margin: 0 }}><I n="chispa" tamano={18} className="texto-naranja" /> Stickers especiales</h3>
-          <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>Trajes típicos de las trajineras de Xochimilco. Toca uno para vestir a {kiko}.</p>
+          <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>Toca uno para vestir a {kiko}. Las sombras son trajes que todavía puedes ganar.</p>
         </div>
-        <span className="pastilla">{especiales.length} especiales</span>
+        <span className="pastilla">{especiales.length} de {especiales.length + secretos.length} trajes</span>
       </div>
       <div className="especiales-cuerpo">
         <div className="vestir-vista">
@@ -157,6 +167,15 @@ function StickersEspeciales() {
               </div>
             );
           })}
+          {secretos.map((t) => (
+            <div key={t.id} className="traje-carta traje-secreto">
+              <span className="chip chip-gris">{t.origen}</span>
+              <span className="traje-arte"><span className="traje-sombra" aria-hidden="true"><Ajolote estado="feliz" tamano={92} traje={t.id} etiqueta="Traje secreto" /></span></span>
+              <b className="t-sm">Traje secreto</b>
+              <small className="cuerpo-sm texto-suave">{pista(t.origen)}</small>
+              <button type="button" className="btn btn-chico btn-crema" disabled><I n="candado" tamano={14} /> Bloqueado</button>
+            </div>
+          ))}
         </div>
       </div>
       {error && <p className="etq texto-casi" role="alert" style={{ margin: '8px 0 0' }}>{error}</p>}
