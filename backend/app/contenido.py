@@ -79,6 +79,12 @@ TRAJES = {
     # Premio del examen del Mundo 5 (rumbo a la zona maya, Yucatán): trajes típicos.
     "maya-guayabera": "Yucatán: guayabera y sombrero de jipi",
     "maya-hipil": "Yucatán: hipil bordado y flores",
+    # Trajes especiales: profesiones y homenaje a Homero Gómez González (defensor del bosque de la mariposa monarca).
+    "matematicas": "Matemáticas: lentes y escuadra",
+    "astronauta": "Astronauta: casco y traje espacial",
+    "ingenieria": "Ingeniería: casco y chaleco",
+    "medicina": "Medicina: bata y estetoscopio",
+    "guardian-monarca": "Guardián de la mariposa monarca",
 }
 
 # Premio del examen general del Mundo 1: subculturas de la CDMX, cada una con dos estilos.

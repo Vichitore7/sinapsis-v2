@@ -49,6 +49,8 @@ COLUMNAS_NUEVAS = {
     "escaleras": {"pendiente": "JSON"},
     # Tareas del aula organizadas por módulo.
     "actividades": {"modulo": "VARCHAR(40)"},
+    # Habitaciones nuevas de la Mochila: la que se ve y las que ya tiene el alumno.
+    "habitaciones": {"fondo": "VARCHAR(20) NOT NULL DEFAULT 'acuario'", "fondos": "JSON NOT NULL DEFAULT '[\"acuario\"]'", "ampliacion": "INTEGER NOT NULL DEFAULT 0"},
 }
 
 

@@ -257,6 +257,11 @@ class Habitacion(Base):
     alumno_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True)
     objetos: Mapped[list] = mapped_column(JSON, default=list)
     revision: Mapped[int] = mapped_column(Integer, default=0)
+    # Habitación (fondo) que se ve y las que el alumno ya tiene; el acuario es de todos desde el inicio.
+    fondo: Mapped[str] = mapped_column(String(20), default="acuario")
+    fondos: Mapped[list] = mapped_column(JSON, default=lambda: ["acuario"])
+    # Tamaño del cuarto (0 normal, 1 mediano, 2 grande); sirve para todas las habitaciones.
+    ampliacion: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class StickerAdquirido(Base):

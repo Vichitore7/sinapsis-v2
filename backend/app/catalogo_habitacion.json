@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 5,
   "paleta": [
     "#CF4A4D",
     "#DC7668",
@@ -69,6 +69,259 @@
       ]
     ]
   },
+  "ampliaciones": [
+    {
+      "nivel": 0,
+      "id": "normal",
+      "nombre": "Cuarto normal",
+      "descripcion": "El tamaño con el que empieza tu habitación.",
+      "sufijo": "",
+      "precio": 0,
+      "trajineraRequerida": 0,
+      "escenario": {
+        "ancho": 960,
+        "alto": 760,
+        "suelo": [
+          [
+            100,
+            470
+          ],
+          [
+            480,
+            250
+          ],
+          [
+            860,
+            470
+          ],
+          [
+            480,
+            690
+          ]
+        ],
+        "paredIzquierda": [
+          [
+            100,
+            275
+          ],
+          [
+            480,
+            55
+          ],
+          [
+            480,
+            250
+          ],
+          [
+            100,
+            470
+          ]
+        ],
+        "paredDerecha": [
+          [
+            480,
+            55
+          ],
+          [
+            860,
+            275
+          ],
+          [
+            860,
+            470
+          ],
+          [
+            480,
+            250
+          ]
+        ]
+      }
+    },
+    {
+      "nivel": 1,
+      "id": "mediana",
+      "nombre": "Cuarto mediano",
+      "descripcion": "Un cuarto más amplio para poner más decoraciones.",
+      "sufijo": "-mediana",
+      "precio": 30,
+      "trajineraRequerida": 0,
+      "escenario": {
+        "ancho": 1150,
+        "alto": 870,
+        "suelo": [
+          [
+            100,
+            525
+          ],
+          [
+            575,
+            250
+          ],
+          [
+            1050,
+            525
+          ],
+          [
+            575,
+            800
+          ]
+        ],
+        "paredIzquierda": [
+          [
+            100,
+            330
+          ],
+          [
+            575,
+            55
+          ],
+          [
+            575,
+            250
+          ],
+          [
+            100,
+            525
+          ]
+        ],
+        "paredDerecha": [
+          [
+            575,
+            55
+          ],
+          [
+            1050,
+            330
+          ],
+          [
+            1050,
+            525
+          ],
+          [
+            575,
+            250
+          ]
+        ]
+      }
+    },
+    {
+      "nivel": 2,
+      "id": "grande",
+      "nombre": "Cuarto grande",
+      "descripcion": "El cuarto más amplio: espacio de sobra para decorar.",
+      "sufijo": "-grande",
+      "precio": 60,
+      "trajineraRequerida": 6,
+      "escenario": {
+        "ancho": 1340,
+        "alto": 980,
+        "suelo": [
+          [
+            100,
+            580
+          ],
+          [
+            670,
+            250
+          ],
+          [
+            1240,
+            580
+          ],
+          [
+            670,
+            910
+          ]
+        ],
+        "paredIzquierda": [
+          [
+            100,
+            385
+          ],
+          [
+            670,
+            55
+          ],
+          [
+            670,
+            250
+          ],
+          [
+            100,
+            580
+          ]
+        ],
+        "paredDerecha": [
+          [
+            670,
+            55
+          ],
+          [
+            1240,
+            385
+          ],
+          [
+            1240,
+            580
+          ],
+          [
+            670,
+            250
+          ]
+        ]
+      }
+    }
+  ],
+  "habitaciones": [
+    {
+      "id": "acuario",
+      "nombre": "Acuario",
+      "descripcion": "El refugio acuático de siempre.",
+      "imagen": "fondos/acuario.svg",
+      "precio": 0,
+      "trajineraRequerida": 0
+    },
+    {
+      "id": "bosque",
+      "nombre": "Bosque de la monarca",
+      "descripcion": "Pinos, hongos y mariposas monarca.",
+      "imagen": "fondos/bosque.svg",
+      "precio": 15,
+      "trajineraRequerida": 0
+    },
+    {
+      "id": "desierto",
+      "nombre": "Casita del desierto",
+      "descripcion": "Adobe, barro, sarapes y cactus.",
+      "imagen": "fondos/desierto.svg",
+      "precio": 20,
+      "trajineraRequerida": 3
+    },
+    {
+      "id": "espacio",
+      "nombre": "Observatorio de estrellas",
+      "descripcion": "Planetas, cohetes y constelaciones.",
+      "imagen": "fondos/espacio.svg",
+      "precio": 25,
+      "trajineraRequerida": 6
+    },
+    {
+      "id": "dulceria",
+      "nombre": "Dulcería de colores",
+      "descripcion": "Pasteles, donas y pan dulce.",
+      "imagen": "fondos/dulceria.svg",
+      "precio": 30,
+      "trajineraRequerida": 9
+    },
+    {
+      "id": "nevado",
+      "nombre": "Cabaña del Nevado",
+      "descripcion": "Troncos, tejidos y nieve del volcán.",
+      "imagen": "fondos/nevado.svg",
+      "precio": 35,
+      "trajineraRequerida": 12
+    }
+  ],
   "stickers": [
     {
       "id": "cama",
@@ -84,7 +337,9 @@
       "superficie": "suelo",
       "precio": 0,
       "anchoVisual": 220,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario",
+      "cama": true
     },
     {
       "id": "sillon",
@@ -100,7 +355,8 @@
       "superficie": "suelo",
       "precio": 12,
       "anchoVisual": 195,
-      "trajineraRequerida": 6
+      "trajineraRequerida": 6,
+      "habitacion": "acuario"
     },
     {
       "id": "mesa",
@@ -116,7 +372,8 @@
       "superficie": "suelo",
       "precio": 7,
       "anchoVisual": 155,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "librero",
@@ -132,7 +389,8 @@
       "superficie": "suelo",
       "precio": 15,
       "anchoVisual": 210,
-      "trajineraRequerida": 6
+      "trajineraRequerida": 6,
+      "habitacion": "acuario"
     },
     {
       "id": "lampara",
@@ -148,7 +406,8 @@
       "superficie": "suelo",
       "precio": 8,
       "anchoVisual": 140,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "tapete",
@@ -164,7 +423,8 @@
       "superficie": "suelo",
       "precio": 0,
       "anchoVisual": 250,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "alga",
@@ -180,7 +440,8 @@
       "superficie": "suelo",
       "precio": 0,
       "anchoVisual": 145,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "helecho",
@@ -196,7 +457,8 @@
       "superficie": "suelo",
       "precio": 5,
       "anchoVisual": 135,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "coral",
@@ -212,7 +474,8 @@
       "superficie": "suelo",
       "precio": 6,
       "anchoVisual": 125,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "anemona",
@@ -228,7 +491,8 @@
       "superficie": "suelo",
       "precio": 10,
       "anchoVisual": 140,
-      "trajineraRequerida": 3
+      "trajineraRequerida": 3,
+      "habitacion": "acuario"
     },
     {
       "id": "nenufar",
@@ -244,7 +508,8 @@
       "superficie": "suelo",
       "precio": 10,
       "anchoVisual": 145,
-      "trajineraRequerida": 3
+      "trajineraRequerida": 3,
+      "habitacion": "acuario"
     },
     {
       "id": "hierba",
@@ -260,7 +525,8 @@
       "superficie": "suelo",
       "precio": 5,
       "anchoVisual": 130,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "piedras",
@@ -276,7 +542,8 @@
       "superficie": "suelo",
       "precio": 3,
       "anchoVisual": 120,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "concha",
@@ -292,7 +559,8 @@
       "superficie": "suelo",
       "precio": 4,
       "anchoVisual": 105,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "tesoro",
@@ -308,7 +576,8 @@
       "superficie": "suelo",
       "precio": 25,
       "anchoVisual": 165,
-      "trajineraRequerida": 12
+      "trajineraRequerida": 12,
+      "habitacion": "acuario"
     },
     {
       "id": "burbujeador",
@@ -324,7 +593,8 @@
       "superficie": "suelo",
       "precio": 18,
       "anchoVisual": 140,
-      "trajineraRequerida": 9
+      "trajineraRequerida": 9,
+      "habitacion": "acuario"
     },
     {
       "id": "cuadro",
@@ -340,7 +610,8 @@
       "superficie": "paredIzquierda",
       "precio": 6,
       "anchoVisual": 145,
-      "trajineraRequerida": 0
+      "trajineraRequerida": 0,
+      "habitacion": "acuario"
     },
     {
       "id": "ventana",
@@ -356,7 +627,863 @@
       "superficie": "paredDerecha",
       "precio": 12,
       "anchoVisual": 185,
-      "trajineraRequerida": 6
+      "trajineraRequerida": 6,
+      "habitacion": "acuario"
+    },
+    {
+      "id": "bosque-cama",
+      "nombre": "Cama de tronco",
+      "categoria": "muebles",
+      "imagen": "stickers/bosque/cama.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 220,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque",
+      "cama": true
+    },
+    {
+      "id": "bosque-lampara-hongo",
+      "nombre": "Lámpara hongo",
+      "categoria": "muebles",
+      "imagen": "stickers/bosque/lampara-hongo.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        194
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 130,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-pino",
+      "nombre": "Oyamel en maceta",
+      "categoria": "plantas",
+      "imagen": "stickers/bosque/pino.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        204
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 140,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-mesa-tocon",
+      "nombre": "Mesa de tocón",
+      "categoria": "muebles",
+      "imagen": "stickers/bosque/mesa-tocon.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 150,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-flores-silvestres",
+      "nombre": "Flores silvestres",
+      "categoria": "plantas",
+      "imagen": "stickers/bosque/flores-silvestres.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        202
+      ],
+      "superficie": "suelo",
+      "precio": 6,
+      "anchoVisual": 115,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-tienda-campana",
+      "nombre": "Tienda de campaña",
+      "categoria": "decoracion",
+      "imagen": "stickers/bosque/tienda-campana.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        196
+      ],
+      "superficie": "suelo",
+      "precio": 18,
+      "anchoVisual": 200,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-linterna",
+      "nombre": "Farol de luciérnagas",
+      "categoria": "decoracion",
+      "imagen": "stickers/bosque/linterna.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        198
+      ],
+      "superficie": "suelo",
+      "precio": 12,
+      "anchoVisual": 100,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-tapete-hoja",
+      "nombre": "Tapete de hoja",
+      "categoria": "muebles",
+      "imagen": "stickers/bosque/tapete-hoja.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        150
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 250,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-cuadro-monarca",
+      "nombre": "Cuadro de la monarca",
+      "categoria": "decoracion",
+      "imagen": "stickers/bosque/cuadro-monarca.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        117,
+        105
+      ],
+      "superficie": "paredIzquierda",
+      "precio": 8,
+      "anchoVisual": 140,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "bosque-ventana-bosque",
+      "nombre": "Ventana al bosque",
+      "categoria": "decoracion",
+      "imagen": "stickers/bosque/ventana-bosque.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        118
+      ],
+      "superficie": "paredDerecha",
+      "precio": 10,
+      "anchoVisual": 180,
+      "trajineraRequerida": 0,
+      "habitacion": "bosque"
+    },
+    {
+      "id": "desierto-cama",
+      "nombre": "Cama de sarape",
+      "categoria": "muebles",
+      "imagen": "stickers/desierto/cama.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 220,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto",
+      "cama": true
+    },
+    {
+      "id": "desierto-nopal",
+      "nombre": "Nopal con tuna",
+      "categoria": "plantas",
+      "imagen": "stickers/desierto/nopal.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 5,
+      "anchoVisual": 130,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-biznaga",
+      "nombre": "Biznaga en flor",
+      "categoria": "plantas",
+      "imagen": "stickers/desierto/biznaga.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 4,
+      "anchoVisual": 115,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-cactus-candelabro",
+      "nombre": "Cactus candelabro",
+      "categoria": "plantas",
+      "imagen": "stickers/desierto/cactus-candelabro.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 150,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-olla-barro",
+      "nombre": "Olla de barro",
+      "categoria": "decoracion",
+      "imagen": "stickers/desierto/olla-barro.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        195
+      ],
+      "superficie": "suelo",
+      "precio": 6,
+      "anchoVisual": 115,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-banca-adobe",
+      "nombre": "Banca de adobe",
+      "categoria": "muebles",
+      "imagen": "stickers/desierto/banca-adobe.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 14,
+      "anchoVisual": 200,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-farol-hojalata",
+      "nombre": "Farol de hojalata",
+      "categoria": "muebles",
+      "imagen": "stickers/desierto/farol-hojalata.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        198
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 130,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-tapete-sarape",
+      "nombre": "Tapete de sarape",
+      "categoria": "muebles",
+      "imagen": "stickers/desierto/tapete-sarape.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        146
+      ],
+      "superficie": "suelo",
+      "precio": 3,
+      "anchoVisual": 250,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-papel-picado",
+      "nombre": "Papel picado",
+      "categoria": "decoracion",
+      "imagen": "stickers/desierto/papel-picado.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        92
+      ],
+      "superficie": "paredIzquierda",
+      "precio": 6,
+      "anchoVisual": 160,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "desierto-ventana-desierto",
+      "nombre": "Ventana a las dunas",
+      "categoria": "decoracion",
+      "imagen": "stickers/desierto/ventana-desierto.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        118
+      ],
+      "superficie": "paredDerecha",
+      "precio": 12,
+      "anchoVisual": 185,
+      "trajineraRequerida": 3,
+      "habitacion": "desierto"
+    },
+    {
+      "id": "espacio-cama",
+      "nombre": "Cama cohete",
+      "categoria": "muebles",
+      "imagen": "stickers/espacio/cama.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 220,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio",
+      "cama": true
+    },
+    {
+      "id": "espacio-telescopio",
+      "nombre": "Telescopio",
+      "categoria": "decoracion",
+      "imagen": "stickers/espacio/telescopio.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 150,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-lampara-planeta",
+      "nombre": "Lámpara planeta",
+      "categoria": "muebles",
+      "imagen": "stickers/espacio/lampara-planeta.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        194
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 140,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-robot",
+      "nombre": "Robot amigo",
+      "categoria": "decoracion",
+      "imagen": "stickers/espacio/robot.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 9,
+      "anchoVisual": 120,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-puff-luna",
+      "nombre": "Puff luna",
+      "categoria": "muebles",
+      "imagen": "stickers/espacio/puff-luna.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        198
+      ],
+      "superficie": "suelo",
+      "precio": 7,
+      "anchoVisual": 130,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-escritorio",
+      "nombre": "Escritorio con globo",
+      "categoria": "muebles",
+      "imagen": "stickers/espacio/escritorio.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 12,
+      "anchoVisual": 175,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-planta-espacial",
+      "nombre": "Planta de otro planeta",
+      "categoria": "plantas",
+      "imagen": "stickers/espacio/planta-espacial.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        198
+      ],
+      "superficie": "suelo",
+      "precio": 6,
+      "anchoVisual": 130,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-tapete-galaxia",
+      "nombre": "Tapete galaxia",
+      "categoria": "muebles",
+      "imagen": "stickers/espacio/tapete-galaxia.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        146
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 250,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-poster-constelacion",
+      "nombre": "Póster de constelación",
+      "categoria": "decoracion",
+      "imagen": "stickers/espacio/poster-constelacion.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        117,
+        105
+      ],
+      "superficie": "paredIzquierda",
+      "precio": 5,
+      "anchoVisual": 150,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "espacio-escotilla",
+      "nombre": "Escotilla espacial",
+      "categoria": "decoracion",
+      "imagen": "stickers/espacio/escotilla.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        114
+      ],
+      "superficie": "paredDerecha",
+      "precio": 10,
+      "anchoVisual": 150,
+      "trajineraRequerida": 6,
+      "habitacion": "espacio"
+    },
+    {
+      "id": "dulceria-cama",
+      "nombre": "Cama de pastel",
+      "categoria": "muebles",
+      "imagen": "stickers/dulceria/cama.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 220,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria",
+      "cama": true
+    },
+    {
+      "id": "dulceria-sillon-dona",
+      "nombre": "Sillón dona",
+      "categoria": "muebles",
+      "imagen": "stickers/dulceria/sillon-dona.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 12,
+      "anchoVisual": 190,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-mesa-macaron",
+      "nombre": "Mesa macarón",
+      "categoria": "muebles",
+      "imagen": "stickers/dulceria/mesa-macaron.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        194
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 155,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-lampara-paleta",
+      "nombre": "Lámpara paleta",
+      "categoria": "muebles",
+      "imagen": "stickers/dulceria/lampara-paleta.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        196
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 130,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-frasco-dulces",
+      "nombre": "Frasco de dulces",
+      "categoria": "decoracion",
+      "imagen": "stickers/dulceria/frasco-dulces.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 6,
+      "anchoVisual": 110,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-arbol-algodon",
+      "nombre": "Árbol de algodón de azúcar",
+      "categoria": "plantas",
+      "imagen": "stickers/dulceria/arbol-algodon.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 9,
+      "anchoVisual": 130,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-pinata",
+      "nombre": "Piñata de estrella",
+      "categoria": "decoracion",
+      "imagen": "stickers/dulceria/pinata.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 15,
+      "anchoVisual": 160,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-tapete-galleta",
+      "nombre": "Tapete galleta",
+      "categoria": "muebles",
+      "imagen": "stickers/dulceria/tapete-galleta.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        146
+      ],
+      "superficie": "suelo",
+      "precio": 7,
+      "anchoVisual": 250,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-cuadro-helado",
+      "nombre": "Cuadro de helado",
+      "categoria": "decoracion",
+      "imagen": "stickers/dulceria/cuadro-helado.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        117,
+        105
+      ],
+      "superficie": "paredIzquierda",
+      "precio": 6,
+      "anchoVisual": 150,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "dulceria-ventana-dulce",
+      "nombre": "Ventana con toldito",
+      "categoria": "decoracion",
+      "imagen": "stickers/dulceria/ventana-dulce.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        116
+      ],
+      "superficie": "paredDerecha",
+      "precio": 10,
+      "anchoVisual": 170,
+      "trajineraRequerida": 9,
+      "habitacion": "dulceria"
+    },
+    {
+      "id": "nevado-cama",
+      "nombre": "Cama de cabaña",
+      "categoria": "muebles",
+      "imagen": "stickers/nevado/cama.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 220,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado",
+      "cama": true
+    },
+    {
+      "id": "nevado-chimenea",
+      "nombre": "Chimenea de piedra",
+      "categoria": "muebles",
+      "imagen": "stickers/nevado/chimenea.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 18,
+      "anchoVisual": 190,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-muneco-nieve",
+      "nombre": "Muñeco de nieve",
+      "categoria": "decoracion",
+      "imagen": "stickers/nevado/muneco-nieve.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 8,
+      "anchoVisual": 140,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-pino-nevado",
+      "nombre": "Pino nevado",
+      "categoria": "plantas",
+      "imagen": "stickers/nevado/pino-nevado.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 6,
+      "anchoVisual": 140,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-sillon-tejido",
+      "nombre": "Sillón con manta",
+      "categoria": "muebles",
+      "imagen": "stickers/nevado/sillon-tejido.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 12,
+      "anchoVisual": 195,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-mesa-chocolate",
+      "nombre": "Mesita con chocolate",
+      "categoria": "muebles",
+      "imagen": "stickers/nevado/mesa-chocolate.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 7,
+      "anchoVisual": 140,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-trineo",
+      "nombre": "Trineo de madera",
+      "categoria": "decoracion",
+      "imagen": "stickers/nevado/trineo.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        200
+      ],
+      "superficie": "suelo",
+      "precio": 10,
+      "anchoVisual": 170,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-tapete-tejido",
+      "nombre": "Tapete trenzado",
+      "categoria": "muebles",
+      "imagen": "stickers/nevado/tapete-tejido.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        146
+      ],
+      "superficie": "suelo",
+      "precio": 3,
+      "anchoVisual": 250,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-esquis",
+      "nombre": "Esquís cruzados",
+      "categoria": "decoracion",
+      "imagen": "stickers/nevado/esquis.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        117,
+        108
+      ],
+      "superficie": "paredIzquierda",
+      "precio": 9,
+      "anchoVisual": 140,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
+    },
+    {
+      "id": "nevado-ventana-nevada",
+      "nombre": "Ventana al Nevado",
+      "categoria": "decoracion",
+      "imagen": "stickers/nevado/ventana-nevada.svg",
+      "ancho": 240,
+      "alto": 240,
+      "anclaje": [
+        120,
+        120
+      ],
+      "superficie": "paredDerecha",
+      "precio": 14,
+      "anchoVisual": 200,
+      "trajineraRequerida": 12,
+      "habitacion": "nevado"
     }
   ],
   "iconos": {

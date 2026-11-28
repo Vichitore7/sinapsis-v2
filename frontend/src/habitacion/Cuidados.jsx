@@ -8,7 +8,7 @@ export function dentroMascota(x,y,rect) {
 }
 const formato = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 
-export default function Cuidados({objetivo, ocupado, dormido, plazos={}, hayCama, cuidar, sucio}) {
+export default function Cuidados({objetivo, ocupado, dormido, plazos={}, hayCama, cuidar, jugar, sucio}) {
   const [ahora,setAhora]=useState(()=>performance.now());
   const [fantasma,setFantasma]=useState(null);
   const arrastre=useRef(null);
@@ -30,7 +30,7 @@ export default function Cuidados({objetivo, ocupado, dormido, plazos={}, hayCama
   const s=restante('descansar');
   return <div className="hab-cuidados hab-cuidados-escena">
     {objeto('alimentar','Alimentar')}{objeto('limpiar','Limpiar')}
-    <a className="hab-btn secundario hab-jugar" href="#/mapa"><img src={recurso('iconos/jugar.svg')} alt=""/>Jugar<small>Ir al mapa</small></a>
+    {jugar?<button type="button" className="hab-btn secundario hab-jugar" disabled={ocupado||dormido} onClick={jugar}><img src={recurso('iconos/jugar.svg')} alt=""/>Jugar<small>Ir al mapa</small></button>:<a className="hab-btn secundario hab-jugar" href="#/mapa"><img src={recurso('iconos/jugar.svg')} alt=""/>Jugar<small>Ir al mapa</small></a>}
     <button type="button" className="hab-btn secundario" disabled={ocupado||dormido||s>0||!hayCama} onClick={()=>cuidar('descansar')}><img src={recurso('iconos/dormir.svg')} alt=""/>Dormir<small>{!hayCama?'Coloca la cama':s?`Disponible en ${formato(s)}`:sucio?'Guardar y dormir':'Gratis'}</small></button>
     {fantasma&&createPortal(<img aria-hidden="true" className="hab-fantasma" src={recurso(`iconos/${fantasma.id}.svg`)} style={{left:fantasma.x,top:fantasma.y}} alt=""/>,document.body)}
   </div>;
