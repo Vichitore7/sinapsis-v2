@@ -3,10 +3,12 @@ import { useJuego } from '../estado/store.jsx';
 import { ir } from '../ruta.js';
 import Ajolote from '../componentes/Ajolote.jsx';
 import I from '../componentes/IconosUI.jsx';
-import { MisionCumplida, Proximamente } from '../componentes/Comunes.jsx';
+import { CabezaKiko, MisionCumplida, Proximamente } from '../componentes/Comunes.jsx';
 import { api } from '../api.js';
 import { hoy, nodosDeMundo, retosCompletadosDe, siguientePaso } from '../logica/juego.js';
 import { STICKERS } from '../contenido/mundos.js';
+import { ChipFase, temaDe } from '../componentes/Temas.jsx';
+import { TarjetaMetro } from '../componentes/CDMX.jsx';
 
 // Posición horizontal de cada nodo para dibujar el sendero en zigzag.
 const ZIGZAG = [12, 52, 22, 58, 30, 64];
@@ -54,7 +56,7 @@ function Sendero({ mundo, estado, onCofre }) {
         return (
           <li key={reto.id} className="paso-sendero" style={{ marginLeft: izquierda }}>
             {e === 'actual' && (
-              <span className="kiko-aqui"><I n="huella" tamano={14} /> ¡{estado.nombreAjolote} está aquí!</span>
+              <span className="kiko-aqui"><CabezaKiko tamano={22} /> ¡{estado.nombreAjolote} está aquí!</span>
             )}
             {e === 'bloqueado' ? (
               <span className="nodo-s nodo-bloq" aria-label={`${etiqueta}, bloqueado`}><I n="candado" tamano={22} /></span>
@@ -70,6 +72,100 @@ function Sendero({ mundo, estado, onCofre }) {
         );
       })}
     </ol>
+  );
+}
+
+/** El mundo donde va el alumno: el del siguiente reto o cofre; si ya terminó todo, el último que abrió. */
+function mundoDondeVa(estado, mundos) {
+  const paso = siguientePaso(estado, mundos);
+  if (paso) return paso.mundo.id;
+  const abiertos = mundos.filter((m) => !m.proximamente && m.retos.length && nodosDeMundo(estado, m).abierto);
+  return abiertos.length ? abiertos[abiertos.length - 1].id : null;
+}
+
+// Los niveles (trajineras, transportes…) van por el centro del mapa en una curva suave.
+const CURVA_CANAL = ['center', 'flex-end', 'center', 'flex-start'];
+/** Examen general de un mundo temático: sin_empezar | en_curso | terminado. */
+function examenDe(estado, mundoId) {
+  return estado.examenes?.[mundoId] || { estado: 'sin_empezar' };
+}
+
+/**
+ * Mundo temático por niveles: cada nivel es un nodo del tema (trajinera en el canal, transporte en el Centro)
+ * con 3 premios (peces, cacomixtles) — uno por ejercicio resuelto — y al final el examen general.
+ */
+function SenderoTematico({ mundo, estado }) {
+  const tema = temaDe(mundo);
+  const { Nodo, Medallas, Deco } = tema;
+  const { nodos, cofre } = nodosDeMundo(estado, mundo);
+  const examen = examenDe(estado, mundo.id);
+  const niveles = [];
+  for (const n of nodos) {
+    let g = niveles.find((x) => x.nivel === n.reto.nivel);
+    if (!g) niveles.push((g = { nivel: n.reto.nivel, tema: n.reto.nivelTema, titulo: n.reto.nivelTitulo, fase: n.reto.faseCPA, nodos: [] }));
+    g.nodos.push(n);
+  }
+  const { Titulo } = tema;
+  return (
+    <div className={tema.claseMapa}>
+      {Titulo && <Titulo />}
+      {tema.deco.map((d, k) => (
+        <span key={k} className={`canal-deco ${d.lado || ''} ${d.tipo}`} aria-hidden="true"
+          style={{ top: d.top, ...(d.x ? { [d.lado === 'izq' ? 'left' : 'right']: d.x } : {}) }}><Deco d={d} /></span>
+      ))}
+      <ol className="sendero sendero-canal" aria-label={`Niveles de ${mundo.nombre}`}>
+        {niveles.map((g, i) => {
+          const hechos = g.nodos.filter((n) => n.estado === 'completado').length;
+          const actual = g.nodos.find((n) => n.estado === 'actual');
+          const est = hechos === g.nodos.length ? 'hecho' : actual ? 'actual' : 'bloq';
+          const destino = (actual || g.nodos[0]).reto;
+          const nombre = `Nivel ${g.nivel}: ${g.titulo}`;
+          const transporte = tema.nombreNodo(g.nivel);
+          return (
+            <li key={g.nivel} className="paso-sendero paso-canal" style={{ alignSelf: CURVA_CANAL[i % CURVA_CANAL.length] }}>
+              {est === 'actual' && <span className="kiko-aqui"><CabezaKiko tamano={22} /> ¡{estado.nombreAjolote} está aquí!</span>}
+              {est === 'bloq' ? (
+                <span className="trajinera-nodo" aria-label={`${nombre} (${transporte}), bloqueado`}>
+                  <Nodo nivel={g.nivel} estado="bloq"><I n="candado" tamano={18} /></Nodo>
+                </span>
+              ) : (
+                <a href={`#/reto/${destino.id}`} className="trajinera-nodo"
+                  aria-label={est === 'hecho' ? `${nombre}, completado. Repasar` : `${nombre}, ${hechos} de 3 ${tema.palabras.premios}. Jugar`}>
+                  <Nodo nivel={g.nivel} estado={est}>{est === 'hecho' ? <I n="check" tamano={20} grosor={3} /> : g.nivel}</Nodo>
+                </a>
+              )}
+              <Medallas llenos={hechos} />
+              <span className={`etq-nodo${est === 'bloq' ? ' texto-suave' : ''}`}>{nombre}</span>
+              <small className="etq-tema">{g.tema}{tema.nombreNodo(g.nivel) !== 'Trajinera' ? ` · ${transporte}` : ''}</small>
+              <ChipFase fase={g.fase} />
+            </li>
+          );
+        })}
+        {/* Al final del mundo: el examen general (en lugar del cofre). */}
+        <li className="paso-sendero paso-canal paso-examen" style={{ alignSelf: CURVA_CANAL[niveles.length % CURVA_CANAL.length] }}>
+          {cofre === 'abierto' ? (
+            <a href={`#/examen/${mundo.id}`} className="nodo-s nodo-hecho nodo-examen" aria-label="Examen general terminado. Ver certificado">
+              <I n="logros" tamano={28} />
+            </a>
+          ) : cofre === 'actual' ? (
+            <>
+              {examen.estado !== 'terminado' && <span className="kiko-aqui"><CabezaKiko tamano={22} /> ¡Último reto!</span>}
+              <a href={`#/examen/${mundo.id}`} className="nodo-s nodo-actual nodo-examen"
+                aria-label={examen.estado === 'terminado' ? 'Examen terminado: viste a Mix para abrir el siguiente mundo' : 'Examen general: ¡preséntalo!'}>
+                <I n={examen.estado === 'terminado' ? 'logros' : 'birrete'} tamano={30} />
+              </a>
+            </>
+          ) : (
+            <span className="nodo-s nodo-bloq nodo-examen" aria-label="Examen general bloqueado"><I n="birrete" tamano={26} /></span>
+          )}
+          <span className="etq-nodo">{examen.estado === 'terminado' ? `Certificado · ${examen.aciertos}/${examen.total}` : 'Examen general'}</span>
+          <small className="etq-tema">
+            {cofre === 'abierto' ? 'Mundo terminado' : examen.estado === 'terminado' ? 'Viste a Mix con su traje nuevo'
+              : examen.estado === 'en_curso' ? 'Examen a medias: ¡termínalo!' : 'Gana tu certificado y 2 trajes'}
+          </small>
+        </li>
+      </ol>
+    </div>
   );
 }
 
@@ -100,6 +196,13 @@ export default function Mapa() {
   const [premio, setPremio] = useState(null);
   const [error, setError] = useState(null);
   const [etapa, setEtapa] = useState('primaria');
+  // Solo el mundo donde va el alumno se despliega; los demás se ven al tocar "Ver mundo".
+  const mundoActual = mundoDondeVa(estado, mundos);
+  const [abiertos, setAbiertos] = useState(() => new Set(mundoActual ? [mundoActual] : []));
+  // Al pasar a otro mundo, ese queda desplegado y el anterior se pliega.
+  useEffect(() => {
+    if (mundoActual) setAbiertos((s) => (s.size === 1 && s.has(mundoActual) ? s : new Set([mundoActual])));
+  }, [mundoActual]);
 
   const abrir = async (mundo) => {
     setError(null);
@@ -116,7 +219,7 @@ export default function Mapa() {
   if (premio) {
     return (
       <div className="pila-lg centro-col">
-        <Ajolote estado="celebrando" tamano={160} mundosSuperados={estado.mundosTerminados.length} accesorios={estado.stickers} />
+        <Ajolote estado="celebrando" tamano={160} mundosSuperados={estado.mundosTerminados.length} accesorios={estado.stickers} traje={estado.traje} />
         <MisionCumplida
           texto={`¡Superaste ${premio.mundo.nombre}! Ganaste ★ ${premio.estrellas} y un sticker nuevo: ${premio.sticker}. Las branquias de ${estado.nombreAjolote} ganaron un color.`}
           textoBoton="Seguir explorando"
@@ -136,7 +239,13 @@ export default function Mapa() {
   const pct = total ? Math.round((hechos / total) * 100) : 0;
   const paso = siguientePaso(estado, mundos);
   const bonoPendiente = estado.ultimoBonoDia !== hoy();
-  const consejo = CONSEJOS[hechos % CONSEJOS.length];
+  const listaConsejos = temaDe(mundos.find((m) => m.id === mundoActual))?.consejos || CONSEJOS;
+  const consejo = listaConsejos[hechos % listaConsejos.length];
+  const alternar = (id) => setAbiertos((s) => {
+    const nuevo = new Set(s);
+    if (nuevo.has(id)) nuevo.delete(id); else nuevo.add(id);
+    return nuevo;
+  });
 
   return (
     <div className="pila-lg">
@@ -158,7 +267,7 @@ export default function Mapa() {
         </div>
         <div className="chips">
           <span className="pastilla"><I n="estrella" tamano={16} className="texto-selva" /> {hechos} / {total}</span>
-          <span className="pastilla"><I n="rayo" tamano={16} className="c-fuego" /> {estado.dormido ? 'Kiko dormido' : 'Energía al 100%'}</span>
+          <span className="pastilla"><I n="rayo" tamano={16} className="c-fuego" /> {estado.dormido ? 'Mix dormido' : 'Energía al 100%'}</span>
         </div>
       </section>
 
@@ -173,56 +282,101 @@ export default function Mapa() {
       ) : (
         <div className="grid-12">
           <div className="col-8 pila-lg">
-            {jugables.map((mundo) => {
+            {jugables.map((mundo, idx) => {
+              const previo = idx > 0 ? jugables[idx - 1] : null;
               const { abierto, cofre } = nodosDeMundo(estado, mundo);
               const hechosM = retosCompletadosDe(estado, mundo);
               const entrar = abierto || cofre === 'abierto';
+              const desplegado = abiertos.has(mundo.id);
+              const aqui = mundo.id === mundoActual;
+              const tema = temaDe(mundo);
+              const cabecera = (
+                <button type="button" className="mundo-cabecera" aria-expanded={desplegado} aria-controls={`mundo-${mundo.id}`}
+                  onClick={() => alternar(mundo.id)}>
+                  <span className="mundo-titulo">
+                    <span className={`sobre${entrar ? '' : ' gris'}`}>
+                      {entrar ? <span className="chip-mundo">Mundo {mundo.numero}</span> : `Mundo ${mundo.numero}`}
+                      {' '}<span className="texto-suave">• {mundo.concepto}</span>
+                    </span>
+                    <span className="t-lg mundo-nombre">{mundo.nombre}</span>
+                  </span>
+                  <span className="mundo-estado">
+                    {aqui && <span className="chip chip-verde"><CabezaKiko tamano={20} /> Estás aquí</span>}
+                    {!entrar ? <span className="pastilla"><I n="candado" tamano={16} /> Bloqueado</span> : (
+                      <span className="pastilla">
+                        <I n={cofre === 'abierto' ? 'checkCirculo' : 'logros'} tamano={16} className="texto-selva" />
+                        {cofre === 'abierto' ? 'Mundo superado' : `${hechosM}/${mundo.retos.length}`}
+                      </span>
+                    )}
+                    <span className="mundo-ver">{desplegado ? 'Ocultar' : 'Ver mundo'} <I n="atras" tamano={16} className={`chevron${desplegado ? ' arriba' : ''}`} /></span>
+                  </span>
+                </button>
+              );
               if (!entrar) {
                 return (
                   <section key={mundo.id} className="tarjeta-suave mundo-bloqueado">
-                    <div className="fila-entre">
-                      <div>
-                        <span className="sobre gris">Mundo {mundo.numero} <span className="texto-suave">• {mundo.concepto}</span></span>
-                        <h2 className="t-lg" style={{ margin: '4px 0 0' }}>{mundo.nombre}</h2>
+                    {cabecera}
+                    {desplegado && (temaDe(previo) ? (
+                      // Después de un mundo con examen, en lugar de una llave se pide vestir a Mix con un traje ganado en él.
+                      <div id={`mundo-${mundo.id}`} className="tarjeta cofre-secreto" style={{ marginTop: 14 }}>
+                        <span className="icono-caja ic-gris grande"><CabezaKiko tamano={40} /></span>
+                        <div style={{ flex: 1 }}>
+                          <b className="t-sm">El traje de la siguiente aventura</b>
+                          <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>
+                            {examenDe(estado, previo.id).estado === 'terminado'
+                              ? `Ponle a ${estado.nombreAjolote} uno de los trajes que ganaste en el examen para abrir este mundo.`
+                              : `Termina el examen general de ${previo.nombre}: ganas tu certificado y 2 trajes nuevos.`}
+                          </p>
+                        </div>
+                        {examenDe(estado, previo.id).estado === 'terminado' ? (
+                          <a className="btn btn-naranja btn-chico" href={`#/examen/${previo.id}`}><I n="sombrero" tamano={16} /> Vestir a {estado.nombreAjolote}</a>
+                        ) : <span className="pastilla"><I n="sombrero" tamano={16} /> 0 / 1 Traje</span>}
                       </div>
-                      <span className="pastilla"><I n="candado" tamano={16} /> Bloqueado</span>
-                    </div>
-                    <div className="tarjeta cofre-secreto">
-                      <span className="icono-caja ic-gris grande"><I n="cofre" tamano={26} /></span>
-                      <div style={{ flex: 1 }}>
-                        <b className="t-sm">Cofre de los Secretos</b>
-                        <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>Abre el cofre del mundo anterior para abrir el portal a este mundo.</p>
+                    ) : (
+                      <div id={`mundo-${mundo.id}`} className="tarjeta cofre-secreto" style={{ marginTop: 14 }}>
+                        <span className="icono-caja ic-gris grande"><I n="cofre" tamano={26} /></span>
+                        <div style={{ flex: 1 }}>
+                          <b className="t-sm">Cofre de los Secretos</b>
+                          <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>Abre el cofre del mundo anterior para abrir el portal a este mundo.</p>
+                        </div>
+                        <span className="pastilla"><I n="llave" tamano={16} /> 0 / 1 Llave</span>
                       </div>
-                      <span className="pastilla"><I n="llave" tamano={16} /> 0 / 1 Llave</span>
-                    </div>
+                    ))}
                   </section>
                 );
               }
               return (
-                <section key={mundo.id} className="tarjeta tarjeta-grande mundo">
-                  <span className="burbuja-deco b1" aria-hidden="true" />
-                  <div className="fila-entre" style={{ alignItems: 'flex-start', position: 'relative' }}>
-                    <div>
-                      <span className="sobre"><span className="chip-mundo">Mundo {mundo.numero}</span> <span className="texto-suave">• {mundo.concepto}</span></span>
-                      <h2 className="t-lg" style={{ margin: '4px 0 0' }}>{mundo.nombre}</h2>
-                    </div>
-                    <span className="pastilla">
-                      <I n={cofre === 'abierto' ? 'checkCirculo' : 'logros'} tamano={16} className="texto-selva" />
-                      {cofre === 'abierto' ? 'Mundo superado' : `Capítulo activo · ${hechosM}/${mundo.retos.length}`}
-                    </span>
-                  </div>
-                  <Sendero mundo={mundo} estado={estado} onCofre={() => abrir(mundo)} />
-                  {paso && paso.mundo.id === mundo.id && (
-                    <div className="siguiente-desafio">
-                      <span className="icono-caja ic-blanco"><I n="triangulo" /></span>
-                      <div style={{ flex: 1 }}>
-                        <b className="t-md">Siguiente Desafío: {paso.tipo === 'reto' ? paso.reto.titulo : 'Cofre del mundo'}</b>
-                        <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>{paso.tipo === 'reto' ? paso.reto.enunciado : '¡Ábrelo para ganar un sticker!'}</p>
+                <section key={mundo.id} className={`tarjeta mundo${desplegado ? ' tarjeta-grande' : ''}${tema ? ` mundo-canal ${tema.clase}` : ''}`}>
+                  {!tema && <span className="burbuja-deco b1" aria-hidden="true" />}
+                  {cabecera}
+                  {desplegado && (
+                  <div id={`mundo-${mundo.id}`}>
+                  {tema
+                    ? <SenderoTematico mundo={mundo} estado={estado} />
+                    : <Sendero mundo={mundo} estado={estado} onCofre={() => abrir(mundo)} />}
+                  {paso && paso.mundo.id === mundo.id && (() => {
+                    // En un mundo temático, el último paso es el examen general (no un cofre).
+                    const ex = tema && paso.tipo === 'cofre' ? examenDe(estado, mundo.id) : null;
+                    const titulo = paso.tipo === 'reto' ? paso.reto.titulo
+                      : ex ? (ex.estado === 'terminado' ? 'Viste a Mix con su traje nuevo' : 'Examen general') : 'Cofre del mundo';
+                    const texto = paso.tipo === 'reto' ? paso.reto.enunciado
+                      : ex ? (ex.estado === 'terminado' ? 'Ponte uno de los trajes que ganaste para abrir el siguiente mundo.'
+                        : 'Una pregunta de cada nivel. Gana tu certificado y 2 trajes nuevos para Mix.')
+                        : '¡Ábrelo para ganar un sticker!';
+                    const boton = paso.tipo === 'reto' ? 'Jugar Ahora' : ex ? (ex.estado === 'terminado' ? 'Vestir a Mix' : ex.estado === 'en_curso' ? 'Seguir examen' : 'Presentar examen') : 'Abrir cofre';
+                    const accion = () => (paso.tipo === 'reto' ? ir(`/reto/${paso.reto.id}`) : ex ? ir(`/examen/${mundo.id}`) : abrir(mundo));
+                    return (
+                      <div className="siguiente-desafio">
+                        <span className="icono-caja ic-blanco"><I n={ex ? 'birrete' : 'triangulo'} /></span>
+                        <div style={{ flex: 1 }}>
+                          <b className="t-md">Siguiente Desafío: {titulo}</b>
+                          <p className="cuerpo-sm texto-suave" style={{ margin: 0 }}>{texto}</p>
+                        </div>
+                        <button className="btn btn-naranja" onClick={accion}>{boton} <I n="jugar" tamano={16} /></button>
                       </div>
-                      <button className="btn btn-naranja" onClick={() => (paso.tipo === 'reto' ? ir(`/reto/${paso.reto.id}`) : abrir(mundo))}>
-                        {paso.tipo === 'reto' ? 'Jugar Ahora' : 'Abrir cofre'} <I n="jugar" tamano={16} />
-                      </button>
-                    </div>
+                    );
+                  })()}
+                  </div>
                   )}
                 </section>
               );
@@ -261,7 +415,7 @@ export default function Mapa() {
             </section>
 
             <section className="tarjeta-suave consejo-kiko">
-              <span className="kiko-icono grande"><I n="huella" tamano={22} /></span>
+              <span className="kiko-icono grande"><CabezaKiko tamano={46} /></span>
               <div>
                 <b className="t-sm">Consejo de {estado.nombreAjolote}</b>
                 <p className="cuerpo-sm texto-suave" style={{ margin: '2px 0 0' }}>“{consejo}”</p>
@@ -275,7 +429,7 @@ export default function Mapa() {
                   const tiene = estado.stickers.includes(id);
                   return (
                     <div key={id} className={`coleccion-item${tiene ? '' : ' falta'}`}>
-                      <I n={id === 'mochila' ? 'mochila' : id === 'sombrero' ? 'sombrero' : 'chispa'} tamano={24} />
+                      {id === 'tarjeta' ? <TarjetaMetro tamano={34} /> : <I n={id === 'mochila' ? 'mochila' : id === 'sombrero' ? 'sombrero' : 'chispa'} tamano={24} />}
                       <b>{s.nombre.split(' ')[0]}</b>
                       <small>{tiene ? 'Ganado' : 'Bloqueado'}</small>
                     </div>

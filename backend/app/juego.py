@@ -13,8 +13,8 @@ VALORES = {
     "estrellas_con_ayuda": 2,    # VALOR INICIAL: acertar después de pistas o errores
     "bono_reto_del_dia": 5,      # VALOR INICIAL
     "estrellas_cofre": 10,       # VALOR INICIAL
-    "costo_alimentar": 1,        # VALOR INICIAL
-    "costo_jugar": 2,            # VALOR INICIAL
+    "espera_cuidado": 180,
+    "subida_cuidado": 2,
     "retos_por_bajada": 3,       # VALOR INICIAL: cada 3 retos baja una marca de un medidor
     "racha_para_subir_etapa": 3, # VALOR INICIAL: 3 retos seguidos sin pistas -> menos apoyo visual
     "xp_por_nivel": 30,          # VALOR INICIAL
@@ -26,9 +26,8 @@ VALORES = {
 MEDIDORES = ("comida", "pecera", "alegria")
 
 CUIDADOS = {
-    "alimentar": {"costo": VALORES["costo_alimentar"], "medidor": "comida", "sube": 2},
-    "jugar": {"costo": VALORES["costo_jugar"], "medidor": "alegria", "sube": 2},
-    "limpiar": {"costo": 0, "medidor": "pecera", "sube": VALORES["max_marcas"]},
+    "alimentar": {"costo": 0, "medidor": "comida", "sube": VALORES["subida_cuidado"]},
+    "limpiar": {"costo": 0, "medidor": "pecera", "sube": VALORES["subida_cuidado"]},
     "descansar": {"costo": 0, "medidor": None, "sube": 0},
 }
 
@@ -44,19 +43,23 @@ def _suma_repetida(a: int, b: int) -> str:
 
 
 OPERACIONES = {"×": lambda a, b: a * b, "+": lambda a, b: a + b, "−": lambda a, b: a - b}
+# Los ejercicios de los mundos también tienen división (reparto exacto, 2.º de primaria).
+# El tutor de IA sigue con OPERACIONES (sin división) hasta que Victor la agregue allá.
+OPERACIONES_EJERCICIOS = {**OPERACIONES, "÷": lambda a, b: a // b}
 
 
 def normalizar_op(op: str) -> str:
-    return {"x": "×", "X": "×", "*": "×", "-": "−", "–": "−"}.get(op, op)
+    return {"x": "×", "X": "×", "*": "×", "-": "−", "–": "−", "/": "÷"}.get(op, op)
 
 
 def diagnosticar(a: int, op: str, b: int, c: int, moneda: bool = False) -> dict:
     """Dice en qué paso se torció el procedimiento, con una pregunta socrática. Nunca da la respuesta."""
     op = normalizar_op(op)
-    if op not in OPERACIONES:
+    if op not in OPERACIONES_EJERCICIOS:
         raise ValueError(f"Operación no soportada: {op}")
-    esperado = OPERACIONES[op](a, b)
-    datos = f"{a} montones de {_f(b, moneda)}" if op == "×" else f"{_f(a, moneda)} y {_f(b, moneda)}"
+    esperado = OPERACIONES_EJERCICIOS[op](a, b)
+    datos = (f"{a} montones de {_f(b, moneda)}" if op == "×"
+             else f"{a} repartidos entre {b}" if op == "÷" else f"{_f(a, moneda)} y {_f(b, moneda)}")
     pasos = [
         {"texto": f"Datos: {datos}", "estado": "ok"},
         {"texto": f"{a} {op} {_f(b, moneda)}", "estado": "ok"},
@@ -78,11 +81,50 @@ def diagnosticar(a: int, op: str, b: int, c: int, moneda: bool = False) -> dict:
         pregunta = f"¿{_suma_repetida(a, b)} da {c}?" if a <= 6 else f"¿{a} × {b} da {c}? Cuenta de {b} en {b}."
     elif op == "+":
         pregunta = f"¿{a} + {b} da {c}? Cuenta desde {a} y avanza {b}."
+    elif op == "÷":
+        pregunta = f"Comprueba al revés: si a cada uno le tocan {c}, ¿{c} × {b} da {a}?"
     else:
         pregunta = f"Comprueba al revés: ¿{c} + {b} da {a}?"
     pasos[2]["estado"] = "casi"
     pasos[3]["estado"] = "pendiente"
     return {"correcto": False, "pasos": pasos, "paso_torcido": 3, "tipo_error": "calculo", "pregunta": pregunta}
+
+
+def _normalizar_opcion(texto: str) -> str:
+    quitar = str.maketrans("áéíóúü", "aeiouu")
+    return " ".join((texto or "").lower().translate(quitar).split())
+
+
+def evaluar(tipo: str, datos: dict, respuesta_correcta: str, respuesta: str) -> dict:
+    """Califica cualquier tipo de ejercicio y arma la senda de pasos. Nunca da la respuesta.
+
+    - numerica: cuenta a op b (multiplicación, suma, resta) con diagnóstico paso a paso.
+    - conteo:   un número (contar, medir, monedas, gráficas, decenas).
+    - opcion:   una de las opciones.
+    Lanza ValueError si la respuesta no se puede leer (el servidor responde 422).
+    """
+    if tipo == "opcion":
+        if not (respuesta or "").strip():
+            raise ValueError("Elige una opción.")
+        correcto = _normalizar_opcion(respuesta) == _normalizar_opcion(respuesta_correcta)
+        accion = "Elige la opción"
+    else:
+        numero = leer_numero(respuesta)
+        if numero is None:
+            raise ValueError("Escribe tu respuesta con números.")
+        if tipo == "numerica":
+            return diagnosticar(datos["a"], datos.get("op", "×"), datos["b"], numero, datos.get("moneda", False))
+        correcto = numero == int(respuesta_correcta)
+        accion = f"Tu respuesta: {_f(numero, datos.get('moneda', False))}"
+    pasos = [
+        {"texto": "Observa el dibujo", "estado": "ok"},
+        {"texto": accion, "estado": "ok" if correcto else "casi"},
+        {"texto": "Resultado", "estado": "ok" if correcto else "pendiente"},
+    ]
+    if correcto:
+        return {"correcto": True, "pasos": pasos, "paso_torcido": None, "tipo_error": None, "pregunta": None}
+    return {"correcto": False, "pasos": pasos, "paso_torcido": 2, "tipo_error": tipo,
+            "pregunta": datos.get("pregunta_error") or "Vuelve a mirar el dibujo con calma. ¿Qué ves?"}
 
 
 def pistas_multiplicacion(a: int, b: int, moneda: bool, objeto: str) -> list[str]:
@@ -162,6 +204,7 @@ def nivel(xp: int) -> int:
 
 def logros(resueltos: int, stats: dict, lecciones_terminadas: int) -> list[dict]:
     return [
+        {"id": "cuenta", "nombre": "Inicio de la aventura", "detalle": "Crea tu cuenta de explorador.", "hecho": True},
         {"id": "primera", "nombre": "Primera misión", "detalle": "Resuelve tu primer reto.", "hecho": resueltos >= 1},
         {"id": "cinco", "nombre": "Explorador constante", "detalle": "Resuelve 5 retos.", "hecho": resueltos >= 5},
         {"id": "solo", "nombre": "Lo descubrí yo", "detalle": "Resuelve 3 retos sin pistas.", "hecho": stats.get("retos_sin_ayuda", 0) >= 3},
