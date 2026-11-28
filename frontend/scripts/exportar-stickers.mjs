@@ -38,7 +38,7 @@ const STICKERS = [
     'manif-xochimilco', 'manif-ajolote', 'ska-sombrero', 'ska-cuadros', 'rap-gorra', 'rap-chongo', 'rock-chopo', 'rock-mezclilla',
     'dark-capa', 'dark-encaje', 'lucha-azul', 'lucha-rosa',
     // Rumbo a la FES Aragón (premio del Mundo 2)
-    'fes-gorra', 'fes-cabello', 'nevado-gorro', 'nevado-orejeras', 'tolantongo-short', 'tolantongo-completo'].map((t) => ({ archivo: `kiko-${t}`, traje: t })),
+    'fes-gorra', 'fes-cabello', 'nevado-gorro', 'nevado-orejeras', 'tolantongo-short', 'tolantongo-completo', 'maya-guayabera', 'maya-hipil'].map((t) => ({ archivo: `kiko-${t}`, traje: t })),
 ];
 
 async function cargarAjolote() {
@@ -224,6 +224,35 @@ function stickersNevado(N) {
   ];
 }
 
+// ---------- Mundo 5 "Las Grutas de los Números": postal, tuza, título, paradas del Tuzobús y decoración ----------
+
+const SALIDA_TOLANTONGO = resolve(FRONTEND, '..', 'docs', 'imagenes', 'tolantongo');
+const SALIDA_TOLANTONGO_SVG = join(SALIDA_TOLANTONGO, 'svg');
+
+async function cargarTolantongo() {
+  mkdirSync(TEMP, { recursive: true });
+  const destino = join(TEMP, 'Tolantongo.mjs');
+  await build({
+    entryPoints: [join(FRONTEND, 'src', 'componentes', 'Tolantongo.jsx')],
+    bundle: true, format: 'esm', platform: 'node', jsx: 'automatic',
+    external: ['react', 'react/jsx-runtime'], outfile: destino, logLevel: 'silent',
+  });
+  return import(pathToFileURL(destino).href);
+}
+
+/** Los dibujos de Tolantongo que se exportan (los mismos componentes que usa la app). */
+function stickersTolantongo(T) {
+  const h = createElement;
+  return [
+    { archivo: 'postal-tolantongo', el: h(T.PostalTolantongo, {}) },
+    { archivo: 'tuza', el: h(T.Tuza, {}) },
+    { archivo: 'titulo-grutas-de-tolantongo', el: h(T.TituloTolantongo) },
+    ...Object.keys(T.PARADAS).map((tipo) => ({ archivo: `parada-${tipo}`, el: h(T.ParadaTuzobus, { tipo, estado: 'hecho' }) })),
+    ...['canon', 'pozas', 'organo', 'maguey', 'puente', 'reloj', 'tuza', 'banistas', 'paste', 'letrero']
+      .map((tipo) => ({ archivo: `hidalgo-${tipo}`, el: h(T.TolantongoDeco, { tipo }) })),
+  ];
+}
+
 /**
  * Deja el SVG listo para usarse solo: con margen y con el borde blanco de sticker dibujado por un filtro
  * (en la app ese borde lo pone la clase .sticker de app.css, que fuera de la app no existe).
@@ -251,7 +280,7 @@ function aSvgCanal(markup) {
   return { svg: `<?xml version="1.0" encoding="UTF-8"?>\n${salida}\n`, ancho, alto };
 }
 
-// Qué exportar: `npm run stickers` hace todo; `npm run stickers -- kiko`, `-- canal`, `-- cdmx`, `-- fes` o `-- nevado` solo esa parte.
+// Qué exportar: `npm run stickers` hace todo; `npm run stickers -- kiko`, `-- canal`, `-- cdmx`, `-- fes`, `-- nevado` o `-- tolantongo` solo esa parte.
 const solo = process.argv[2];
 mkdirSync(SALIDA_SVG, { recursive: true });
 const navegador = buscarNavegador();
@@ -322,5 +351,17 @@ if (!solo || solo === 'nevado') {
     console.log(`✓ nevado/${s.archivo} (${ancho}×${alto})`);
   }
   console.log(`Listo: ${SALIDA_NEVADO}`);
+}
+if (!solo || solo === 'tolantongo') {
+  const Tolantongo = await cargarTolantongo();
+  mkdirSync(SALIDA_TOLANTONGO_SVG, { recursive: true });
+  for (const s of stickersTolantongo(Tolantongo)) {
+    const { svg, ancho, alto } = aSvgCanal(renderToStaticMarkup(s.el));
+    const rutaSvg = join(SALIDA_TOLANTONGO_SVG, `${s.archivo}.svg`);
+    writeFileSync(rutaSvg, svg);
+    if (navegador) aPng(navegador, rutaSvg, join(SALIDA_TOLANTONGO, `${s.archivo}.png`), ancho, alto);
+    console.log(`✓ tolantongo/${s.archivo} (${ancho}×${alto})`);
+  }
+  console.log(`Listo: ${SALIDA_TOLANTONGO}`);
 }
 rmSync(join(TEMP, 'perfil-navegador'), { recursive: true, force: true });

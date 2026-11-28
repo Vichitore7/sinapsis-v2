@@ -5,6 +5,7 @@ import { COLORES_NIVEL, ChinampaIsla, Lirio, PecesNivel, TrajineraNivel, VisualC
 import { CacomixtlesNivel, Monumento, PapelPicado, TRANSPORTES, TransporteNivel, VisualCDMX } from './CDMX.jsx';
 import { BanderinesFES, CampusDeco, LUGARES, LugarNivel, TituloFES, TlacuachesNivel, VisualFES, lugarDe } from './FES.jsx';
 import { CoposNieve, NevadoDeco, PARADAS, ParadaNivel, TeporingosNivel, TituloNevado, VisualNevado, paradaDe } from './Nevado.jsx';
+import { PARADAS as PARADAS_TUZOBUS, ParadaTuzobus, TituloTolantongo, TolantongoDeco, TuzasNivel, VaporTermal, VisualTolantongo, paradaDe as paradaTuzobusDe } from './Tolantongo.jsx';
 
 // Decoración del canal: chinampas y lirios esparcidos por las orillas (top en % del alto del mapa).
 const DECO_CANAL = [
@@ -91,6 +92,28 @@ const DECO_NEVADO = [
   { tipo: 'cosa', lado: 'izq', top: '74%', x: '3%', cual: 'teporingo' }, { tipo: 'cosa', lado: 'der', top: '80%', x: '3%', cual: 'letrero' },
   { tipo: 'cosa', lado: 'izq', top: '86.5%', x: '4%', cual: 'excursionistas' }, { tipo: 'cosa', lado: 'der', top: '92%', x: '4%', cual: 'munieco' },
   { tipo: 'cosa', lado: 'izq', top: '97.5%', x: '5%', cual: 'teporingo' }, { tipo: 'cosa', lado: 'der', top: '97.5%', x: '3%', cual: 'puesto' },
+  { tipo: 'banderines', top: '17.5%' }, { tipo: 'banderines', top: '57%' }, { tipo: 'banderines', top: '95%' },
+];
+
+// Decoración de Tolantongo (Hidalgo): paredes del cañón, pozas, órganos, magueyes, el puente colgante y el Reloj de
+// Pachuca en las orillas; tuzas, bañistas, pastes y letreros en los huecos; vapor del agua termal de lado a lado.
+const DECO_TOLANTONGO = [
+  { tipo: 'monumento', lado: 'izq', top: '4%', cual: 'reloj' }, { tipo: 'monumento', lado: 'der', top: '8%', cual: 'canon' },
+  { tipo: 'monumento', lado: 'izq', top: '15%', cual: 'organo' }, { tipo: 'monumento', lado: 'der', top: '21%', cual: 'pozas' },
+  { tipo: 'monumento', lado: 'izq', top: '28%', cual: 'canon' }, { tipo: 'monumento', lado: 'der', top: '34%', cual: 'maguey' },
+  { tipo: 'monumento', lado: 'izq', top: '41%', cual: 'pozas' }, { tipo: 'monumento', lado: 'der', top: '47%', cual: 'puente' },
+  { tipo: 'monumento', lado: 'izq', top: '54%', cual: 'maguey' }, { tipo: 'monumento', lado: 'der', top: '60%', cual: 'organo' },
+  { tipo: 'monumento', lado: 'izq', top: '67%', cual: 'puente' }, { tipo: 'monumento', lado: 'der', top: '73%', cual: 'pozas' },
+  { tipo: 'monumento', lado: 'izq', top: '80%', cual: 'canon' }, { tipo: 'monumento', lado: 'der', top: '86%', cual: 'organo' },
+  { tipo: 'monumento', lado: 'izq', top: '92%', cual: 'pozas' },
+  { tipo: 'cosa', lado: 'der', top: '14%', x: '4%', cual: 'tuza' }, { tipo: 'cosa', lado: 'izq', top: '10.5%', x: '4%', cual: 'letrero' },
+  { tipo: 'cosa', lado: 'izq', top: '22%', x: '3%', cual: 'banistas' }, { tipo: 'cosa', lado: 'der', top: '28%', x: '3%', cual: 'paste' },
+  { tipo: 'cosa', lado: 'izq', top: '35%', x: '4%', cual: 'tuza' }, { tipo: 'cosa', lado: 'der', top: '41%', x: '4%', cual: 'banistas' },
+  { tipo: 'cosa', lado: 'izq', top: '48%', x: '3%', cual: 'paste' }, { tipo: 'cosa', lado: 'der', top: '54%', x: '3%', cual: 'tuza' },
+  { tipo: 'cosa', lado: 'izq', top: '61%', x: '4%', cual: 'banistas' }, { tipo: 'cosa', lado: 'der', top: '67%', x: '4%', cual: 'letrero' },
+  { tipo: 'cosa', lado: 'izq', top: '74%', x: '3%', cual: 'tuza' }, { tipo: 'cosa', lado: 'der', top: '80%', x: '3%', cual: 'paste' },
+  { tipo: 'cosa', lado: 'izq', top: '86.5%', x: '4%', cual: 'banistas' }, { tipo: 'cosa', lado: 'der', top: '92%', x: '4%', cual: 'tuza' },
+  { tipo: 'cosa', lado: 'izq', top: '97.5%', x: '5%', cual: 'tuza' }, { tipo: 'cosa', lado: 'der', top: '97.5%', x: '3%', cual: 'banistas' },
   { tipo: 'banderines', top: '17.5%' }, { tipo: 'banderines', top: '57%' }, { tipo: 'banderines', top: '95%' },
 ];
 
@@ -207,6 +230,34 @@ export const TEMAS = {
       'Con dinero, lo que va después del punto son centavos.',
       'Para sumar fracciones, primero haz que tengan el mismo denominador.',
       'Cada parada del volcán esconde 3 teporingos: resuelve sus 3 ejercicios para encontrarlos.',
+    ],
+  },
+  tolantongo: {
+    clase: 'tema-tolantongo',
+    claseMapa: 'canal-mapa tolantongo-mapa',
+    Titulo: TituloTolantongo,
+    Visual: VisualTolantongo,
+    Medallas: TuzasNivel,
+    Nodo: ({ nivel, estado, children }) => <ParadaTuzobus tipo={paradaTuzobusDe(nivel)} estado={estado}>{children}</ParadaTuzobus>,
+    nombreNodo: (nivel) => PARADAS_TUZOBUS[paradaTuzobusDe(nivel)].nombre,
+    deco: DECO_TOLANTONGO,
+    Deco: ({ d }) => (d.tipo === 'banderines' ? <VaporTermal /> : <TolantongoDeco tipo={d.cual} />),
+    palabras: {
+      premios: 'tuzas',
+      encontrar: '¡Encontraste una tuza!',
+      llenar: (n) => `¡Llegaste a la parada ${n} del Tuzobús!`,
+      enEste: 'en esta parada del Tuzobús',
+      siguiente: 'Con las 3 tuzas el Tuzobús sigue a la siguiente parada.',
+      irSiguiente: 'Siguiente parada',
+      examenListo: 'Ya puedes presentar el examen general de Tolantongo.',
+      diploma: 'Constancia de explorador de grutas',
+      premioTitulo: '¡Vámonos a la zona maya, en Yucatán!',
+    },
+    consejos: [
+      'Para leer 345,890, lee primero los miles: trescientos cuarenta y cinco mil…',
+      'Para comparar decimales, escríbelos con las mismas cifras: 0.5 es 0.500.',
+      'El 25 % es la cuarta parte y el 10 % es la décima parte.',
+      'Cada parada del Tuzobús esconde 3 tuzas: resuelve sus 3 ejercicios para encontrarlas.',
     ],
   },
 };
